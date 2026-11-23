@@ -404,8 +404,6 @@ export class Customers extends APIResource {
    * - `direct_to_billing_provider`: Use when Metronome should send invoices directly
    *   to the billing provider's API (e.g., Stripe, NetSuite). This is the most
    *   common method for automated billing workflows.
-   * - `tackle`: Use specifically for AWS Marketplace transactions that require
-   *   Tackle's co-selling platform for partner attribution and commission tracking.
    * - `aws_sqs`: Use when you want invoice data delivered to an AWS SQS queue for
    *   custom processing before sending to your billing system.
    * - `aws_sns`: Use when you want invoice notifications published to an AWS SNS
@@ -822,7 +820,7 @@ export namespace CustomerRetrieveBillingConfigurationsResponse {
     /**
      * The method to use for delivering invoices to this customer.
      */
-    delivery_method: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+    delivery_method: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
     /**
      * Configuration for the delivery method. The structure of this object is specific
@@ -1085,7 +1083,7 @@ export namespace CustomerCreateParams {
      * The method to use for delivering invoices to this customer. If not provided, the
      * `delivery_method_id` must be provided.
      */
-    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
     /**
      * ID of the delivery method to use for this customer. If not provided, the
@@ -1368,7 +1366,7 @@ export namespace CustomerSetBillingConfigurationsParams {
      * The method to use for delivering invoices to this customer. If not provided, the
      * `delivery_method_id` must be provided.
      */
-    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
     /**
      * ID of the delivery method to use for this customer. If not provided, the

@@ -223,7 +223,7 @@ export namespace PackageRetrieveResponse {
 
     credits?: Array<Data.Credit>;
 
-    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
     duration?: Data.Duration;
 
@@ -253,6 +253,16 @@ export namespace PackageRetrieveResponse {
      * `ending_before` date for consolidation to occur. This field cannot be modified
      * after a Contract has been created. If this field is omitted, charges will appear
      * on a separate invoice from usage charges.
+     *
+     * For recurring fixed fees, such as a monthly platform fee, use a
+     * [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+     * with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+     * of recurring scheduled charges with this field set to `ALL`. Metronome
+     * recalculates a subscription's usage invoice line items from the current contract
+     * each time it invoices, so the charges stay on the correct usage invoice after
+     * contract edits such as end date changes or transitions. Use this field for
+     * one-time scheduled charges and commit purchases, which subscriptions can't
+     * represent.
      */
     scheduled_charges_on_usage_invoices?: 'ALL';
 
@@ -1235,7 +1245,7 @@ export interface PackageListResponse {
 
   credits?: Array<PackageListResponse.Credit>;
 
-  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
   duration?: PackageListResponse.Duration;
 
@@ -1265,6 +1275,16 @@ export interface PackageListResponse {
    * `ending_before` date for consolidation to occur. This field cannot be modified
    * after a Contract has been created. If this field is omitted, charges will appear
    * on a separate invoice from usage charges.
+   *
+   * For recurring fixed fees, such as a monthly platform fee, use a
+   * [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+   * with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+   * of recurring scheduled charges with this field set to `ALL`. Metronome
+   * recalculates a subscription's usage invoice line items from the current contract
+   * each time it invoices, so the charges stay on the correct usage invoice after
+   * contract edits such as end date changes or transitions. Use this field for
+   * one-time scheduled charges and commit purchases, which subscriptions can't
+   * represent.
    */
   scheduled_charges_on_usage_invoices?: 'ALL';
 
@@ -2243,7 +2263,7 @@ export interface PackageCreateParams {
 
   credits?: Array<PackageCreateParams.Credit>;
 
-  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
   duration?: PackageCreateParams.Duration;
 
@@ -2281,6 +2301,16 @@ export interface PackageCreateParams {
    * `ending_before` date for consolidation to occur. This field cannot be modified
    * after a Contract has been created. If this field is omitted, charges will appear
    * on a separate invoice from usage charges.
+   *
+   * For recurring fixed fees, such as a monthly platform fee, use a
+   * [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+   * with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+   * of recurring scheduled charges with this field set to `ALL`. Metronome
+   * recalculates a subscription's usage invoice line items from the current contract
+   * each time it invoices, so the charges stay on the correct usage invoice after
+   * contract edits such as end date changes or transitions. Use this field for
+   * one-time scheduled charges and commit purchases, which subscriptions can't
+   * represent.
    */
   scheduled_charges_on_usage_invoices?: 'ALL';
 

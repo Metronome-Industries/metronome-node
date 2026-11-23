@@ -4293,7 +4293,7 @@ export namespace ContractEditParams {
 
       billing_provider_configuration_id?: string | null;
 
-      delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+      delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
     }
 
     /**
@@ -5573,7 +5573,7 @@ export namespace ContractEditParams {
 
   export namespace AddRevenueSystemConfigurationUpdate {
     export interface RevenueSystemConfiguration {
-      delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+      delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
       /**
        * The revenue system provider type.
