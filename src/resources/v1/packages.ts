@@ -223,7 +223,7 @@ export namespace PackageRetrieveResponse {
 
     credits?: Array<Data.Credit>;
 
-    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+    delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
     duration?: Data.Duration;
 
@@ -253,6 +253,16 @@ export namespace PackageRetrieveResponse {
      * `ending_before` date for consolidation to occur. This field cannot be modified
      * after a Contract has been created. If this field is omitted, charges will appear
      * on a separate invoice from usage charges.
+     *
+     * For recurring fixed fees, such as a monthly platform fee, use a
+     * [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+     * with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+     * of recurring scheduled charges with this field set to `ALL`. Metronome
+     * recalculates a subscription's usage invoice line items from the current contract
+     * each time it invoices, so the charges stay on the correct usage invoice after
+     * contract edits such as end date changes or transitions. Use this field for
+     * one-time scheduled charges and commit purchases, which subscriptions can't
+     * represent.
      */
     scheduled_charges_on_usage_invoices?: 'ALL';
 
@@ -438,7 +448,7 @@ export namespace PackageRetrieveResponse {
       export interface OverrideSpecifier {
         any_commit_or_credit_template_ids?: Array<string>;
 
-        billing_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+        billing_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
         commit_template_ids?: Array<string>;
 
@@ -524,7 +534,7 @@ export namespace PackageRetrieveResponse {
     }
 
     export interface UsageStatementSchedule {
-      frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+      frequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
       day?: 'FIRST_OF_MONTH' | 'CONTRACT_START' | 'CUSTOM_DATE';
     }
@@ -650,6 +660,12 @@ export namespace PackageRetrieveResponse {
       starting_at_offset: RecurringCommit.StartingAtOffset;
 
       /**
+       * Recurring cycle anchor for recurring commits or credits created from this
+       * template. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage statement anchor.
+       */
+      anchor_date?: 'SUBSCRIPTION_START' | 'FIRST_OF_MONTH' | 'USAGE_STATEMENT_ANCHOR' | 'CUSTOM_DATE';
+
+      /**
        * Will be passed down to the individual commits
        */
       applicable_product_ids?: Array<string>;
@@ -693,7 +709,7 @@ export namespace PackageRetrieveResponse {
        * invoice dates. - Daily recurring commits have a limit of one per contract, and
        * are unable to be created with seat-based subscriptions
        */
-      recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
+      recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
 
       /**
        * Will be passed down to the individual commits. This controls how much of an
@@ -868,6 +884,12 @@ export namespace PackageRetrieveResponse {
       starting_at_offset: RecurringCredit.StartingAtOffset;
 
       /**
+       * Recurring cycle anchor for recurring commits or credits created from this
+       * template. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage statement anchor.
+       */
+      anchor_date?: 'SUBSCRIPTION_START' | 'FIRST_OF_MONTH' | 'USAGE_STATEMENT_ANCHOR' | 'CUSTOM_DATE';
+
+      /**
        * Will be passed down to the individual commits
        */
       applicable_product_ids?: Array<string>;
@@ -906,7 +928,7 @@ export namespace PackageRetrieveResponse {
        * invoice dates. - Daily recurring commits have a limit of one per contract, and
        * are unable to be created with seat-based subscriptions
        */
-      recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
+      recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
 
       /**
        * Will be passed down to the individual commits. This controls how much of an
@@ -1098,6 +1120,13 @@ export namespace PackageRetrieveResponse {
       seat_config?: Subscription.SeatConfig;
 
       starting_at_offset?: Subscription.StartingAtOffset;
+
+      /**
+       * Human-readable, per-package-unique alias for this subscription template, if one
+       * was set at package creation. Can be used to reference the subscription in
+       * contract customizations.
+       */
+      subscription_alias?: string;
     }
 
     export namespace Subscription {
@@ -1124,7 +1153,7 @@ export namespace PackageRetrieveResponse {
       }
 
       export interface SubscriptionRate {
-        billing_frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+        billing_frequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
         product: SubscriptionRate.Product;
       }
@@ -1138,6 +1167,17 @@ export namespace PackageRetrieveResponse {
       }
 
       export interface BillingCycleConfig {
+        /**
+         * Which date each subscription materialized from this template anchors its billing
+         * cycle to. USAGE_STATEMENT_ANCHOR (the default) tracks the contract's usage
+         * statement anchor.
+         */
+        billing_cycle_anchor?:
+          | 'SUBSCRIPTION_START'
+          | 'FIRST_OF_MONTH'
+          | 'CUSTOM_DATE'
+          | 'USAGE_STATEMENT_ANCHOR';
+
         invoice_placement?: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
       }
 
@@ -1205,7 +1245,7 @@ export interface PackageListResponse {
 
   credits?: Array<PackageListResponse.Credit>;
 
-  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
   duration?: PackageListResponse.Duration;
 
@@ -1235,6 +1275,16 @@ export interface PackageListResponse {
    * `ending_before` date for consolidation to occur. This field cannot be modified
    * after a Contract has been created. If this field is omitted, charges will appear
    * on a separate invoice from usage charges.
+   *
+   * For recurring fixed fees, such as a monthly platform fee, use a
+   * [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+   * with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+   * of recurring scheduled charges with this field set to `ALL`. Metronome
+   * recalculates a subscription's usage invoice line items from the current contract
+   * each time it invoices, so the charges stay on the correct usage invoice after
+   * contract edits such as end date changes or transitions. Use this field for
+   * one-time scheduled charges and commit purchases, which subscriptions can't
+   * represent.
    */
   scheduled_charges_on_usage_invoices?: 'ALL';
 
@@ -1420,7 +1470,7 @@ export namespace PackageListResponse {
     export interface OverrideSpecifier {
       any_commit_or_credit_template_ids?: Array<string>;
 
-      billing_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+      billing_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
       commit_template_ids?: Array<string>;
 
@@ -1506,7 +1556,7 @@ export namespace PackageListResponse {
   }
 
   export interface UsageStatementSchedule {
-    frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+    frequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
     day?: 'FIRST_OF_MONTH' | 'CONTRACT_START' | 'CUSTOM_DATE';
   }
@@ -1632,6 +1682,12 @@ export namespace PackageListResponse {
     starting_at_offset: RecurringCommit.StartingAtOffset;
 
     /**
+     * Recurring cycle anchor for recurring commits or credits created from this
+     * template. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage statement anchor.
+     */
+    anchor_date?: 'SUBSCRIPTION_START' | 'FIRST_OF_MONTH' | 'USAGE_STATEMENT_ANCHOR' | 'CUSTOM_DATE';
+
+    /**
      * Will be passed down to the individual commits
      */
     applicable_product_ids?: Array<string>;
@@ -1675,7 +1731,7 @@ export namespace PackageListResponse {
      * invoice dates. - Daily recurring commits have a limit of one per contract, and
      * are unable to be created with seat-based subscriptions
      */
-    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
+    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
 
     /**
      * Will be passed down to the individual commits. This controls how much of an
@@ -1850,6 +1906,12 @@ export namespace PackageListResponse {
     starting_at_offset: RecurringCredit.StartingAtOffset;
 
     /**
+     * Recurring cycle anchor for recurring commits or credits created from this
+     * template. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage statement anchor.
+     */
+    anchor_date?: 'SUBSCRIPTION_START' | 'FIRST_OF_MONTH' | 'USAGE_STATEMENT_ANCHOR' | 'CUSTOM_DATE';
+
+    /**
      * Will be passed down to the individual commits
      */
     applicable_product_ids?: Array<string>;
@@ -1888,7 +1950,7 @@ export namespace PackageListResponse {
      * invoice dates. - Daily recurring commits have a limit of one per contract, and
      * are unable to be created with seat-based subscriptions
      */
-    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
+    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
 
     /**
      * Will be passed down to the individual commits. This controls how much of an
@@ -2080,6 +2142,13 @@ export namespace PackageListResponse {
     seat_config?: Subscription.SeatConfig;
 
     starting_at_offset?: Subscription.StartingAtOffset;
+
+    /**
+     * Human-readable, per-package-unique alias for this subscription template, if one
+     * was set at package creation. Can be used to reference the subscription in
+     * contract customizations.
+     */
+    subscription_alias?: string;
   }
 
   export namespace Subscription {
@@ -2106,7 +2175,7 @@ export namespace PackageListResponse {
     }
 
     export interface SubscriptionRate {
-      billing_frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+      billing_frequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
       product: SubscriptionRate.Product;
     }
@@ -2120,6 +2189,17 @@ export namespace PackageListResponse {
     }
 
     export interface BillingCycleConfig {
+      /**
+       * Which date each subscription materialized from this template anchors its billing
+       * cycle to. USAGE_STATEMENT_ANCHOR (the default) tracks the contract's usage
+       * statement anchor.
+       */
+      billing_cycle_anchor?:
+        | 'SUBSCRIPTION_START'
+        | 'FIRST_OF_MONTH'
+        | 'CUSTOM_DATE'
+        | 'USAGE_STATEMENT_ANCHOR';
+
       invoice_placement?: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
     }
 
@@ -2183,7 +2263,7 @@ export interface PackageCreateParams {
 
   credits?: Array<PackageCreateParams.Credit>;
 
-  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'tackle' | 'aws_sns';
+  delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
 
   duration?: PackageCreateParams.Duration;
 
@@ -2221,6 +2301,16 @@ export interface PackageCreateParams {
    * `ending_before` date for consolidation to occur. This field cannot be modified
    * after a Contract has been created. If this field is omitted, charges will appear
    * on a separate invoice from usage charges.
+   *
+   * For recurring fixed fees, such as a monthly platform fee, use a
+   * [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+   * with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+   * of recurring scheduled charges with this field set to `ALL`. Metronome
+   * recalculates a subscription's usage invoice line items from the current contract
+   * each time it invoices, so the charges stay on the correct usage invoice after
+   * contract edits such as end date changes or transitions. Use this field for
+   * one-time scheduled charges and commit purchases, which subscriptions can't
+   * represent.
    */
   scheduled_charges_on_usage_invoices?: 'ALL';
 
@@ -2635,7 +2725,7 @@ export namespace PackageCreateParams {
        */
       any_commit_or_credit_ids?: Array<string>;
 
-      billing_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+      billing_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
       /**
        * Can only be used for commit specific overrides. Must be used in conjunction with
@@ -2768,6 +2858,15 @@ export namespace PackageCreateParams {
     starting_at_offset: RecurringCommit.StartingAtOffset;
 
     /**
+     * Which date each recurring commit or credit created from this template anchors
+     * its periods to. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage statement
+     * anchor. `SUBSCRIPTION_START` requires a `subscription_config`. `CUSTOM_DATE`
+     * requires an `anchor_date` supplied per contract through
+     * `package_customizations.modify_recurring_commits` or `modify_recurring_credits`.
+     */
+    anchor_date?: 'SUBSCRIPTION_START' | 'FIRST_OF_MONTH' | 'USAGE_STATEMENT_ANCHOR' | 'CUSTOM_DATE';
+
+    /**
      * Will be passed down to the individual commits
      */
     applicable_product_ids?: Array<string>;
@@ -2822,7 +2921,7 @@ export namespace PackageCreateParams {
      * invoice dates. - Daily recurring commits have a limit of one per contract, and
      * are unable to be created with seat-based subscriptions
      */
-    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
+    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
 
     /**
      * Will be passed down to the individual commits. This controls how much of an
@@ -3008,6 +3107,15 @@ export namespace PackageCreateParams {
     starting_at_offset: RecurringCredit.StartingAtOffset;
 
     /**
+     * Which date each recurring commit or credit created from this template anchors
+     * its periods to. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage statement
+     * anchor. `SUBSCRIPTION_START` requires a `subscription_config`. `CUSTOM_DATE`
+     * requires an `anchor_date` supplied per contract through
+     * `package_customizations.modify_recurring_commits` or `modify_recurring_credits`.
+     */
+    anchor_date?: 'SUBSCRIPTION_START' | 'FIRST_OF_MONTH' | 'USAGE_STATEMENT_ANCHOR' | 'CUSTOM_DATE';
+
+    /**
      * Will be passed down to the individual commits
      */
     applicable_product_ids?: Array<string>;
@@ -3057,7 +3165,7 @@ export namespace PackageCreateParams {
      * invoice dates. - Daily recurring commits have a limit of one per contract, and
      * are unable to be created with seat-based subscriptions
      */
-    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
+    recurrence_frequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY' | 'DAILY';
 
     /**
      * Will be passed down to the individual commits. This controls how much of an
@@ -3337,6 +3445,13 @@ export namespace PackageCreateParams {
     starting_at_offset?: Subscription.StartingAtOffset;
 
     /**
+     * Optional human-readable, per-package-unique alias for this subscription
+     * template. Lets a contract customization reference the subscription by alias
+     * instead of its template id.
+     */
+    subscription_alias?: string;
+
+    /**
      * A temporary ID used to reference the subscription in recurring commit/credit
      * subscription configs created within the same payload.
      */
@@ -3381,7 +3496,7 @@ export namespace PackageCreateParams {
        * Frequency to bill subscription with. Together with product_id, must match
        * existing rate on the rate card.
        */
-      billing_frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+      billing_frequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
       /**
        * Must be subscription type product
@@ -3390,6 +3505,18 @@ export namespace PackageCreateParams {
     }
 
     export interface BillingCycleConfig {
+      /**
+       * Controls which date each subscription materialized from this template anchors
+       * its billing cycle to. CUSTOM_DATE requires a subscription_anchor_date supplied
+       * per contract via package customizations. Defaults to USAGE_STATEMENT_ANCHOR (the
+       * contract's usage statement anchor) if omitted.
+       */
+      billing_cycle_anchor?:
+        | 'SUBSCRIPTION_START'
+        | 'FIRST_OF_MONTH'
+        | 'CUSTOM_DATE'
+        | 'USAGE_STATEMENT_ANCHOR';
+
       /**
        * Controls whether subscriptions consolidate onto usage invoices. Defaults to
        * ON_USAGE_INVOICE if omitted.
@@ -3436,7 +3563,7 @@ export namespace PackageCreateParams {
   }
 
   export interface UsageStatementSchedule {
-    frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | 'WEEKLY';
+    frequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'WEEKLY';
 
     /**
      * If not provided, defaults to the first day of the month.
