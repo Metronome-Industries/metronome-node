@@ -1,5 +1,31 @@
 # Changelog
 
+## [3.12.0](https://github.com/Metronome-Industries/metronome-node/compare/v3.11.0...v3.12.0) (2026-12-04)
+
+
+### Features
+
+* **api:** [ORCH-1956] AWS Concurrent Agreements: account ID and License ARN on contract CBPCs ([99e931c](https://github.com/Metronome-Industries/metronome-node/commit/99e931c12819123034d1d88653d3a143f955d4b8))
+* **api:** add and update stripe_metadata on contract edit behind a feature flag ([5fd635d](https://github.com/Metronome-Industries/metronome-node/commit/5fd635d721486eff0e5560b42c1791c240f3cd18))
+* **api:** add stripe_customer_id filter to list customers ([253649f](https://github.com/Metronome-Industries/metronome-node/commit/253649feb0cfefb4949f5c7e2fe8d8e323eac0ea))
+* **api:** add unbillable_invoices_configuration to create customer billing provider configurations ([47b0390](https://github.com/Metronome-Industries/metronome-node/commit/47b03905d5d0bb750d54744e727907ae99e60d7b))
+* **api:** add unbillable_invoices_configuration to customer billing provider configurations ([be85649](https://github.com/Metronome-Industries/metronome-node/commit/be85649d8f3e54bb0e9fc0dbb17a9fa96ad5ff15))
+
+
+### Bug Fixes
+
+* **go:** encode path parameters with Metronome generator ([8ca7b79](https://github.com/Metronome-Industries/metronome-node/commit/8ca7b7940a25609221a07302dc1f82320e9733f2))
+
+
+### Chores
+
+* promote SDK changes from staging ([aba27a9](https://github.com/Metronome-Industries/metronome-node/commit/aba27a99124a1aeabd683a5729ed95e135595d52))
+
+
+### Documentation
+
+* **api:** [ORCH-3407] show billing provider schedule in contract docs ([e377062](https://github.com/Metronome-Industries/metronome-node/commit/e377062ba2f3c0e4161a00a985b4806392962eef))
+
 ## [3.11.0](https://github.com/Metronome-Industries/metronome-node/compare/v3.10.0...v3.11.0) (2026-10-27)
 
 Adds public billing and notification capabilities, including quantity-based balances, subscription controls, and custom pricing units.
