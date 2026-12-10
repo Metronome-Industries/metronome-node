@@ -522,6 +522,26 @@ export class Contracts extends APIResource {
   }
 
   /**
+   * Get the current payment and invoice status for a payment-gated subscription.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.v1.contracts.getSubscriptionStatus({
+   *     contract_id: 'da4fe8ae-3f52-4bca-aadb-1ac21fbaaa2a',
+   *     customer_id: '0353d10f-9f86-4efb-aeb2-8f207bdfdb4c',
+   *     subscription_id: '2c92a8fa-8c44-4f24-a583-43c447735f62',
+   *   });
+   * ```
+   */
+  getSubscriptionStatus(
+    body: ContractGetSubscriptionStatusParams,
+    options?: RequestOptions,
+  ): APIPromise<ContractGetSubscriptionStatusResponse> {
+    return this._client.post('/v1/subscriptions/getStatus', { body, ...options });
+  }
+
+  /**
    * Retrieve a comprehensive view of all available balances (commits and credits)
    * for a customer. This endpoint provides real-time visibility into prepaid funds,
    * postpaid commitments, promotional credits, and other balance types that can
@@ -975,7 +995,7 @@ export namespace ContractCreateResponse {
          * Configuration for the billing provider. The structure of this object is specific
          * to the billing provider.
          */
-        configuration: CustomerBillingProviderConfiguration.Configuration;
+        configuration: { [key: string]: unknown };
 
         customer_id: string;
 
@@ -1005,26 +1025,6 @@ export namespace ContractCreateResponse {
       }
 
       export namespace CustomerBillingProviderConfiguration {
-        /**
-         * Configuration for the billing provider. The structure of this object is specific
-         * to the billing provider.
-         */
-        export interface Configuration {
-          /**
-           * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-           * with `aws_license_arn`.
-           */
-          aws_customer_account_id?: string;
-
-          /**
-           * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-           * this purchase. Must be sent together with `aws_customer_account_id`.
-           */
-          aws_license_arn?: string;
-
-          [k: string]: unknown;
-        }
-
         /**
          * An individual rule that, when evaluated to true, indicates that any invoices for
          * this billing provider will not be sent to its associated destination for the
@@ -1531,6 +1531,96 @@ export namespace ContractGetSubscriptionSeatsHistoryResponse {
   }
 }
 
+export interface ContractGetSubscriptionStatusResponse {
+  data: ContractGetSubscriptionStatusResponse.Data;
+}
+
+export namespace ContractGetSubscriptionStatusResponse {
+  export interface Data {
+    id: string;
+
+    latest_cycle_invoice: Data.LatestCycleInvoice | null;
+
+    open_invoices: Array<Data.OpenInvoice>;
+
+    paid_quantity: number;
+
+    status: 'NOT_STARTED' | 'INCOMPLETE' | 'ACTIVE' | 'UNPAID' | 'ENDED';
+  }
+
+  export namespace Data {
+    export interface LatestCycleInvoice {
+      id: string;
+
+      end_timestamp: string;
+
+      external_invoice: LatestCycleInvoice.ExternalInvoice | null;
+
+      quantity: number;
+
+      start_timestamp: string;
+    }
+
+    export namespace LatestCycleInvoice {
+      export interface ExternalInvoice {
+        external_status:
+          | 'DRAFT'
+          | 'FINALIZED'
+          | 'PAID'
+          | 'PARTIALLY_PAID'
+          | 'UNCOLLECTIBLE'
+          | 'VOID'
+          | 'DELETED'
+          | 'PAYMENT_FAILED'
+          | 'INVALID_REQUEST_ERROR'
+          | 'SKIPPED'
+          | 'SENT'
+          | 'QUEUED';
+
+        billing_provider_error?: string;
+
+        invoice_id?: string;
+      }
+    }
+
+    export interface OpenInvoice {
+      id: string;
+
+      end_timestamp: string;
+
+      external_invoice: OpenInvoice.ExternalInvoice | null;
+
+      quantity: number;
+
+      reason: 'subscription_cycle' | 'subscription_quantity_update';
+
+      start_timestamp: string;
+    }
+
+    export namespace OpenInvoice {
+      export interface ExternalInvoice {
+        external_status:
+          | 'DRAFT'
+          | 'FINALIZED'
+          | 'PAID'
+          | 'PARTIALLY_PAID'
+          | 'UNCOLLECTIBLE'
+          | 'VOID'
+          | 'DELETED'
+          | 'PAYMENT_FAILED'
+          | 'INVALID_REQUEST_ERROR'
+          | 'SKIPPED'
+          | 'SENT'
+          | 'QUEUED';
+
+        billing_provider_error?: string;
+
+        invoice_id?: string;
+      }
+    }
+  }
+}
+
 export type ContractListBalancesResponse = Shared.Commit | Shared.Credit;
 
 export interface ContractListSeatBalancesResponse {
@@ -2022,8 +2112,8 @@ export namespace ContractCreateParams {
 
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the committed quantity units.
      */
     access_schedule?: Commit.AccessSchedule;
 
@@ -2062,10 +2152,11 @@ export namespace ContractCreateParams {
     hierarchy_configuration?: Shared.CommitHierarchyConfiguration;
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+     * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+     * not provided, this will be a "complimentary" commit with no invoice.
      */
     invoice_schedule?: Commit.InvoiceSchedule;
 
@@ -2089,6 +2180,8 @@ export namespace ContractCreateParams {
 
     /**
      * Fraction of unused segments that will be rolled over. Must be between 0 and 1.
+     * Quantity postpaid commits do not support rollover; omit this field or set it
+     * to 0.
      */
     rollover_fraction?: number;
 
@@ -2115,8 +2208,8 @@ export namespace ContractCreateParams {
   export namespace Commit {
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the committed quantity units.
      */
     export interface AccessSchedule {
       schedule_items: Array<AccessSchedule.ScheduleItem>;
@@ -2151,10 +2244,11 @@ export namespace ContractCreateParams {
     }
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+     * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+     * not provided, this will be a "complimentary" commit with no invoice.
      */
     export interface InvoiceSchedule {
       /**
@@ -2167,6 +2261,15 @@ export namespace ContractCreateParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Must be greater than zero; zero-rate postpaid settlement is not supported.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -2408,6 +2511,15 @@ export namespace ContractCreateParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Must be greater than zero; zero-rate postpaid settlement is not supported.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -2801,6 +2913,15 @@ export namespace ContractCreateParams {
     modify_usage_statement_schedule?: PackageCustomizations.ModifyUsageStatementSchedule;
 
     /**
+     * Billing provider configuration for the contract, replacing the package's billing
+     * provider. Provide either an ID or the provider and delivery method, as for
+     * create_contract's billing_provider_configuration. Set
+     * billing_provider_configuration_id to null to create the contract with no billing
+     * provider.
+     */
+    set_billing_provider_configuration?: PackageCustomizations.SetBillingProviderConfiguration;
+
+    /**
      * Prepaid balance (credit balance recharge) threshold configuration for the
      * contract, using set (create-or-replace) semantics: supply the complete
      * configuration and it replaces the package's baseline in full. Same shape as
@@ -2824,8 +2945,8 @@ export namespace ContractCreateParams {
 
       /**
        * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-       * commits only one schedule item is allowed and amount must match invoice_schedule
-       * total.
+       * commits only one schedule item is allowed. Spend access must match the invoice
+       * total; quantity access specifies the committed quantity units.
        */
       access_schedule?: AddCommit.AccessSchedule;
 
@@ -2864,10 +2985,11 @@ export namespace ContractCreateParams {
       hierarchy_configuration?: Shared.CommitHierarchyConfiguration;
 
       /**
-       * Required for "POSTPAID" commits: the true up invoice will be generated at this
-       * time and only one schedule item is allowed; the total must match access_schedule
-       * amount. Optional for "PREPAID" commits: if not provided, this will be a
-       * "complimentary" commit with no invoice.
+       * Required for "POSTPAID" commits: one true-up invoice date at or after access
+       * ends. Spend totals must match access; quantity commits require
+       * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+       * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+       * not provided, this will be a "complimentary" commit with no invoice.
        */
       invoice_schedule?: AddCommit.InvoiceSchedule;
 
@@ -2891,6 +3013,8 @@ export namespace ContractCreateParams {
 
       /**
        * Fraction of unused segments that will be rolled over. Must be between 0 and 1.
+       * Quantity postpaid commits do not support rollover; omit this field or set it
+       * to 0.
        */
       rollover_fraction?: number;
 
@@ -2917,8 +3041,8 @@ export namespace ContractCreateParams {
     export namespace AddCommit {
       /**
        * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-       * commits only one schedule item is allowed and amount must match invoice_schedule
-       * total.
+       * commits only one schedule item is allowed. Spend access must match the invoice
+       * total; quantity access specifies the committed quantity units.
        */
       export interface AccessSchedule {
         schedule_items: Array<AccessSchedule.ScheduleItem>;
@@ -2953,10 +3077,11 @@ export namespace ContractCreateParams {
       }
 
       /**
-       * Required for "POSTPAID" commits: the true up invoice will be generated at this
-       * time and only one schedule item is allowed; the total must match access_schedule
-       * amount. Optional for "PREPAID" commits: if not provided, this will be a
-       * "complimentary" commit with no invoice.
+       * Required for "POSTPAID" commits: one true-up invoice date at or after access
+       * ends. Spend totals must match access; quantity commits require
+       * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+       * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+       * not provided, this will be a "complimentary" commit with no invoice.
        */
       export interface InvoiceSchedule {
         /**
@@ -2969,6 +3094,15 @@ export namespace ContractCreateParams {
          * schedule will not generate an invoice.
          */
         do_not_invoice?: boolean;
+
+        /**
+         * Positive conversion rate from unused quantity units to the invoice currency.
+         * Must be greater than zero; zero-rate postpaid settlement is not supported.
+         * Required when adding quantity postpaid commits. Specify invoice amount or both
+         * unit_price and quantity; the invoice total must equal access quantity times this
+         * rate.
+         */
+        quantity_to_fiat_conversion_rate?: number;
 
         /**
          * Enter the unit price and quantity for the charge or instead only send the
@@ -3590,6 +3724,15 @@ export namespace ContractCreateParams {
         apply_seat_increase_config: SubscriptionConfig.ApplySeatIncreaseConfig;
 
         /**
+         * Controls when a customer can access recurring commit or credit child balances
+         * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+         * each balance after payment for its billing period.
+         * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+         * payment.
+         */
+        access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+        /**
          * If set to POOLED, allocation added per seat is pooled across the account. If set
          * to INDIVIDUAL, each seat in the subscription will have its own allocation.
          */
@@ -3813,6 +3956,15 @@ export namespace ContractCreateParams {
         apply_seat_increase_config: SubscriptionConfig.ApplySeatIncreaseConfig;
 
         /**
+         * Controls when a customer can access recurring commit or credit child balances
+         * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+         * each balance after payment for its billing period.
+         * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+         * payment.
+         */
+        access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+        /**
          * If set to POOLED, allocation added per seat is pooled across the account. If set
          * to INDIVIDUAL, each seat in the subscription will have its own allocation.
          */
@@ -3886,6 +4038,15 @@ export namespace ContractCreateParams {
          * schedule will not generate an invoice.
          */
         do_not_invoice?: boolean;
+
+        /**
+         * Positive conversion rate from unused quantity units to the invoice currency.
+         * Must be greater than zero; zero-rate postpaid settlement is not supported.
+         * Required when adding quantity postpaid commits. Specify invoice amount or both
+         * unit_price and quantity; the invoice total must equal access quantity times this
+         * rate.
+         */
+        quantity_to_fiat_conversion_rate?: number;
 
         /**
          * Enter the unit price and quantity for the charge or instead only send the
@@ -4029,6 +4190,8 @@ export namespace ContractCreateParams {
 
       name?: string;
 
+      payment_gate_config?: AddSubscription.PaymentGateConfig;
+
       /**
        * Determines how the subscription's quantity is controlled. Defaults to
        * QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
@@ -4115,6 +4278,21 @@ export namespace ContractCreateParams {
          * own scheduled invoice. Defaults to ON_USAGE_INVOICE if omitted.
          */
         invoice_placement?: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+      }
+
+      export interface PaymentGateConfig {
+        /**
+         * Gate access to the subscription based on successful collection of payment.
+         * Select STRIPE for Metronome to facilitate payment via Stripe.
+         */
+        payment_gate_type: 'STRIPE';
+
+        /**
+         * Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+         * not wish Metronome to calculate tax on your behalf. Leaving this field blank
+         * will default to NONE.
+         */
+        tax_type?: 'NONE' | 'STRIPE';
       }
 
       export interface SeatConfig {
@@ -4216,6 +4394,33 @@ export namespace ContractCreateParams {
        * contract's starting_at.
        */
       billing_anchor_date?: string;
+    }
+
+    /**
+     * Billing provider configuration for the contract, replacing the package's billing
+     * provider. Provide either an ID or the provider and delivery method, as for
+     * create_contract's billing_provider_configuration. Set
+     * billing_provider_configuration_id to null to create the contract with no billing
+     * provider.
+     */
+    export interface SetBillingProviderConfiguration {
+      /**
+       * Do not specify if using billing_provider_configuration_id.
+       */
+      billing_provider?: 'aws_marketplace' | 'azure_marketplace' | 'gcp_marketplace' | 'stripe' | 'netsuite';
+
+      /**
+       * The Metronome ID of the billing provider configuration. Use when a customer has
+       * multiple configurations with the same billing provider and delivery method.
+       * Otherwise, specify the billing_provider and delivery_method. Null creates the
+       * contract with no billing provider.
+       */
+      billing_provider_configuration_id?: string | null;
+
+      /**
+       * Do not specify if using billing_provider_configuration_id.
+       */
+      delivery_method?: 'direct_to_billing_provider' | 'aws_sqs' | 'aws_sns';
     }
   }
 
@@ -4472,6 +4677,15 @@ export namespace ContractCreateParams {
       subscription_id: string;
 
       /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+       * each balance after payment for its billing period.
+       * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+       * payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+      /**
        * If set to POOLED, allocation added per seat is pooled across the account. If set
        * to INDIVIDUAL, each seat in the subscription will have its own allocation.
        */
@@ -4678,6 +4892,15 @@ export namespace ContractCreateParams {
       subscription_id: string;
 
       /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+       * each balance after payment for its billing period.
+       * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+       * payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+      /**
        * If set to POOLED, allocation added per seat is pooled across the account. If set
        * to INDIVIDUAL, each seat in the subscription will have its own allocation.
        */
@@ -4802,6 +5025,15 @@ export namespace ContractCreateParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Must be greater than zero; zero-rate postpaid settlement is not supported.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -4945,6 +5177,8 @@ export namespace ContractCreateParams {
 
     name?: string;
 
+    payment_gate_config?: Subscription.PaymentGateConfig;
+
     /**
      * Determines how the subscription's quantity is controlled. Defaults to
      * QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
@@ -5031,6 +5265,21 @@ export namespace ContractCreateParams {
        * own scheduled invoice. Defaults to ON_USAGE_INVOICE if omitted.
        */
       invoice_placement?: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+    }
+
+    export interface PaymentGateConfig {
+      /**
+       * Gate access to the subscription based on successful collection of payment.
+       * Select STRIPE for Metronome to facilitate payment via Stripe.
+       */
+      payment_gate_type: 'STRIPE';
+
+      /**
+       * Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+       * not wish Metronome to calculate tax on your behalf. Leaving this field blank
+       * will default to NONE.
+       */
+      tax_type?: 'NONE' | 'STRIPE';
     }
 
     export interface SeatConfig {
@@ -5276,8 +5525,8 @@ export namespace ContractAmendParams {
 
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the committed quantity units.
      */
     access_schedule?: Commit.AccessSchedule;
 
@@ -5316,10 +5565,11 @@ export namespace ContractAmendParams {
     hierarchy_configuration?: Shared.CommitHierarchyConfiguration;
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+     * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+     * not provided, this will be a "complimentary" commit with no invoice.
      */
     invoice_schedule?: Commit.InvoiceSchedule;
 
@@ -5343,6 +5593,8 @@ export namespace ContractAmendParams {
 
     /**
      * Fraction of unused segments that will be rolled over. Must be between 0 and 1.
+     * Quantity postpaid commits do not support rollover; omit this field or set it
+     * to 0.
      */
     rollover_fraction?: number;
 
@@ -5369,8 +5621,8 @@ export namespace ContractAmendParams {
   export namespace Commit {
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the committed quantity units.
      */
     export interface AccessSchedule {
       schedule_items: Array<AccessSchedule.ScheduleItem>;
@@ -5405,10 +5657,11 @@ export namespace ContractAmendParams {
     }
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+     * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+     * not provided, this will be a "complimentary" commit with no invoice.
      */
     export interface InvoiceSchedule {
       /**
@@ -5421,6 +5674,15 @@ export namespace ContractAmendParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Must be greater than zero; zero-rate postpaid settlement is not supported.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -5662,6 +5924,15 @@ export namespace ContractAmendParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Must be greater than zero; zero-rate postpaid settlement is not supported.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -6043,6 +6314,15 @@ export namespace ContractAmendParams {
       do_not_invoice?: boolean;
 
       /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Must be greater than zero; zero-rate postpaid settlement is not supported.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
+
+      /**
        * Enter the unit price and quantity for the charge or instead only send the
        * amount. If amount is sent, the unit price is assumed to be the amount and
        * quantity is inferred to be 1.
@@ -6281,6 +6561,14 @@ export interface ContractGetSubscriptionSeatsHistoryParams {
    * bound.
    */
   starting_at?: string | null;
+}
+
+export interface ContractGetSubscriptionStatusParams {
+  contract_id: string;
+
+  customer_id: string;
+
+  subscription_id: string;
 }
 
 export interface ContractListBalancesParams extends BodyCursorPageParams {
@@ -6611,6 +6899,7 @@ export declare namespace Contracts {
     type ContractCreateHistoricalInvoicesResponse as ContractCreateHistoricalInvoicesResponse,
     type ContractGetNetBalanceResponse as ContractGetNetBalanceResponse,
     type ContractGetSubscriptionSeatsHistoryResponse as ContractGetSubscriptionSeatsHistoryResponse,
+    type ContractGetSubscriptionStatusResponse as ContractGetSubscriptionStatusResponse,
     type ContractListBalancesResponse as ContractListBalancesResponse,
     type ContractListSeatBalancesResponse as ContractListSeatBalancesResponse,
     type ContractRetrieveRateScheduleResponse as ContractRetrieveRateScheduleResponse,
@@ -6627,6 +6916,7 @@ export declare namespace Contracts {
     type ContractCreateHistoricalInvoicesParams as ContractCreateHistoricalInvoicesParams,
     type ContractGetNetBalanceParams as ContractGetNetBalanceParams,
     type ContractGetSubscriptionSeatsHistoryParams as ContractGetSubscriptionSeatsHistoryParams,
+    type ContractGetSubscriptionStatusParams as ContractGetSubscriptionStatusParams,
     type ContractListBalancesParams as ContractListBalancesParams,
     type ContractListSeatBalancesParams as ContractListSeatBalancesParams,
     type ContractRetrieveRateScheduleParams as ContractRetrieveRateScheduleParams,

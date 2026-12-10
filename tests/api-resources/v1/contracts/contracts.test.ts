@@ -55,6 +55,7 @@ describe('resource contracts', () => {
           invoice_schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -131,6 +132,7 @@ describe('resource contracts', () => {
           schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -230,6 +232,7 @@ describe('resource contracts', () => {
             invoice_schedule: {
               credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
               do_not_invoice: true,
+              quantity_to_fiat_conversion_rate: 0,
               recurring_schedule: {
                 amount_distribution: 'DIVIDED',
                 ending_before: '2019-12-27T18:11:19.117Z',
@@ -381,6 +384,7 @@ describe('resource contracts', () => {
             ],
             subscription_config: {
               apply_seat_increase_config: { is_prorated: true },
+              access_policy: 'BILLING_PERIOD_PAID',
               allocation: 'INDIVIDUAL',
               subscription_id: 'subscription_id',
               template_subscription_alias: 'template_subscription_alias',
@@ -424,6 +428,7 @@ describe('resource contracts', () => {
             ],
             subscription_config: {
               apply_seat_increase_config: { is_prorated: true },
+              access_policy: 'BILLING_PERIOD_PAID',
               allocation: 'INDIVIDUAL',
               subscription_id: 'subscription_id',
               template_subscription_alias: 'template_subscription_alias',
@@ -438,6 +443,7 @@ describe('resource contracts', () => {
             schedule: {
               credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
               do_not_invoice: true,
+              quantity_to_fiat_conversion_rate: 0,
               recurring_schedule: {
                 amount_distribution: 'DIVIDED',
                 ending_before: '2019-12-27T18:11:19.117Z',
@@ -496,6 +502,7 @@ describe('resource contracts', () => {
             ending_before: '2019-12-27T18:11:19.117Z',
             initial_quantity: 0,
             name: 'name',
+            payment_gate_config: { payment_gate_type: 'STRIPE', tax_type: 'NONE' },
             quantity_management_mode: 'SEAT_BASED',
             seat_config: {
               initial_seat_ids: ['string'],
@@ -529,6 +536,11 @@ describe('resource contracts', () => {
           },
         ],
         modify_usage_statement_schedule: { billing_anchor_date: '2019-12-27T18:11:19.117Z' },
+        set_billing_provider_configuration: {
+          billing_provider: 'aws_marketplace',
+          billing_provider_configuration_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+          delivery_method: 'direct_to_billing_provider',
+        },
         set_prepaid_balance_threshold_configuration: {
           commit: {
             product_id: 'product_id',
@@ -717,6 +729,7 @@ describe('resource contracts', () => {
           subscription_config: {
             apply_seat_increase_config: { is_prorated: true },
             subscription_id: 'subscription_id',
+            access_policy: 'BILLING_PERIOD_PAID',
             allocation: 'INDIVIDUAL',
           },
           temporary_id: 'temporary_id',
@@ -758,6 +771,7 @@ describe('resource contracts', () => {
           subscription_config: {
             apply_seat_increase_config: { is_prorated: true },
             subscription_id: 'subscription_id',
+            access_policy: 'BILLING_PERIOD_PAID',
             allocation: 'INDIVIDUAL',
           },
           temporary_id: 'temporary_id',
@@ -793,6 +807,7 @@ describe('resource contracts', () => {
           schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -875,6 +890,7 @@ describe('resource contracts', () => {
           ending_before: '2019-12-27T18:11:19.117Z',
           initial_quantity: 0,
           name: 'name',
+          payment_gate_config: { payment_gate_type: 'STRIPE', tax_type: 'NONE' },
           quantity_management_mode: 'SEAT_BASED',
           seat_config: {
             initial_seat_ids: ['string'],
@@ -1028,6 +1044,7 @@ describe('resource contracts', () => {
           invoice_schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -1104,6 +1121,7 @@ describe('resource contracts', () => {
           schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -1200,6 +1218,7 @@ describe('resource contracts', () => {
           schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -1375,6 +1394,29 @@ describe('resource contracts', () => {
       ending_before: '2019-12-27T18:11:19.117Z',
       limit: 10,
       starting_at: '2019-12-27T18:11:19.117Z',
+    });
+  });
+
+  test('getSubscriptionStatus: only required params', async () => {
+    const responsePromise = client.v1.contracts.getSubscriptionStatus({
+      contract_id: 'da4fe8ae-3f52-4bca-aadb-1ac21fbaaa2a',
+      customer_id: '0353d10f-9f86-4efb-aeb2-8f207bdfdb4c',
+      subscription_id: '2c92a8fa-8c44-4f24-a583-43c447735f62',
+    });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('getSubscriptionStatus: required and optional params', async () => {
+    const response = await client.v1.contracts.getSubscriptionStatus({
+      contract_id: 'da4fe8ae-3f52-4bca-aadb-1ac21fbaaa2a',
+      customer_id: '0353d10f-9f86-4efb-aeb2-8f207bdfdb4c',
+      subscription_id: '2c92a8fa-8c44-4f24-a583-43c447735f62',
     });
   });
 

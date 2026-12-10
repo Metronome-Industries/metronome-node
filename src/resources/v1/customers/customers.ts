@@ -813,7 +813,7 @@ export namespace CustomerRetrieveBillingConfigurationsResponse {
      * Configuration for the billing provider. The structure of this object is specific
      * to the billing provider.
      */
-    configuration: Data.Configuration;
+    configuration: { [key: string]: unknown };
 
     customer_id: string;
 
@@ -843,26 +843,6 @@ export namespace CustomerRetrieveBillingConfigurationsResponse {
   }
 
   export namespace Data {
-    /**
-     * Configuration for the billing provider. The structure of this object is specific
-     * to the billing provider.
-     */
-    export interface Configuration {
-      /**
-       * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-       * with `aws_license_arn`.
-       */
-      aws_customer_account_id?: string;
-
-      /**
-       * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-       * this purchase. Must be sent together with `aws_customer_account_id`.
-       */
-      aws_license_arn?: string;
-
-      [k: string]: unknown;
-    }
-
     /**
      * An individual rule that, when evaluated to true, indicates that any invoices for
      * this billing provider will not be sent to its associated destination for the
@@ -924,7 +904,7 @@ export namespace CustomerSetBillingConfigurationsResponse {
      * Configuration for the billing provider. The structure of this object is specific
      * to the billing provider and delivery method combination.
      */
-    configuration?: Data.Configuration;
+    configuration?: { [key: string]: unknown };
 
     /**
      * ID of the customer this configuration is associated with.
@@ -940,28 +920,6 @@ export namespace CustomerSetBillingConfigurationsResponse {
      * The tax provider set for this configuration.
      */
     tax_provider?: 'anrok' | 'avalara' | 'stripe';
-  }
-
-  export namespace Data {
-    /**
-     * Configuration for the billing provider. The structure of this object is specific
-     * to the billing provider and delivery method combination.
-     */
-    export interface Configuration {
-      /**
-       * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-       * with `aws_license_arn`.
-       */
-      aws_customer_account_id?: string;
-
-      /**
-       * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-       * this purchase. Must be sent together with `aws_customer_account_id`.
-       */
-      aws_license_arn?: string;
-
-      [k: string]: unknown;
-    }
   }
 }
 
@@ -1014,8 +972,10 @@ export namespace CustomerCreateParams {
       | 'metronome';
 
     /**
-     * @deprecated Deprecated and ignored by the server. The customer ID comes from
-     * `billing_provider_customer_id`.
+     * @deprecated Deprecated. Ignored and not stored by the server. Plans don't
+     * support AWS Concurrent Agreements and don't take an AWS account ID or a License
+     * ARN. To send them, use the `setCustomerBillingProviderConfigurations` endpoint
+     * on contracts.
      */
     aws_customer_account_id?: string;
 
@@ -1077,7 +1037,7 @@ export namespace CustomerCreateParams {
      * object, however, for most billing provider + delivery method combinations, it
      * will not be a valid configuration.
      */
-    configuration?: CustomerBillingProviderConfiguration.Configuration;
+    configuration?: { [key: string]: unknown };
 
     /**
      * The method to use for delivering invoices to this customer. If not provided, the
@@ -1108,28 +1068,6 @@ export namespace CustomerCreateParams {
   }
 
   export namespace CustomerBillingProviderConfiguration {
-    /**
-     * Configuration for the billing provider. The structure of this object is specific
-     * to the billing provider and delivery provider combination. Defaults to an empty
-     * object, however, for most billing provider + delivery method combinations, it
-     * will not be a valid configuration.
-     */
-    export interface Configuration {
-      /**
-       * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-       * with `aws_license_arn`.
-       */
-      aws_customer_account_id?: string;
-
-      /**
-       * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-       * this purchase. Must be sent together with `aws_customer_account_id`.
-       */
-      aws_license_arn?: string;
-
-      [k: string]: unknown;
-    }
-
     /**
      * An individual rule that, when evaluated to true, indicates that any invoices for
      * this billing provider will not be sent to its associated destination for the
@@ -1358,9 +1296,9 @@ export namespace CustomerSetBillingConfigurationsParams {
      * will not be a valid configuration. For AWS marketplace configurations, the
      * aws_is_subscription_product flag can be used to indicate a product with
      * usage-based pricing. More information can be found
-     * [here](https://docs.metronome.com/invoice-customers/solutions/marketplaces/invoice-aws/#provision-aws-marketplace-customers-in-metronome).
+     * [here](https://docs.metronome.com/integrations/marketplace-integrations/aws#provision-aws-marketplace-customers-in-metronome%E2%80%8B).
      */
-    configuration?: Data.Configuration;
+    configuration?: { [key: string]: unknown };
 
     /**
      * The method to use for delivering invoices to this customer. If not provided, the
@@ -1391,31 +1329,6 @@ export namespace CustomerSetBillingConfigurationsParams {
   }
 
   export namespace Data {
-    /**
-     * Configuration for the billing provider. The structure of this object is specific
-     * to the billing provider and delivery method combination. Defaults to an empty
-     * object, however, for most billing provider + delivery method combinations, it
-     * will not be a valid configuration. For AWS marketplace configurations, the
-     * aws_is_subscription_product flag can be used to indicate a product with
-     * usage-based pricing. More information can be found
-     * [here](https://docs.metronome.com/invoice-customers/solutions/marketplaces/invoice-aws/#provision-aws-marketplace-customers-in-metronome).
-     */
-    export interface Configuration {
-      /**
-       * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-       * with `aws_license_arn`.
-       */
-      aws_customer_account_id?: string;
-
-      /**
-       * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-       * this purchase. Must be sent together with `aws_customer_account_id`.
-       */
-      aws_license_arn?: string;
-
-      [k: string]: unknown;
-    }
-
     /**
      * An individual rule that, when evaluated to true, indicates that any invoices for
      * this billing provider will not be sent to its associated destination for the

@@ -412,6 +412,14 @@ export namespace Commit {
    * recurring commit with a subscription attached.
    */
   export interface SubscriptionConfig {
+    /**
+     * Controls when a customer can access this commit when the attached subscription
+     * is payment-gated. `BILLING_PERIOD_PAID` releases the commit after payment for
+     * its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the commit after
+     * the first payment.
+     */
+    access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
     allocation?: 'INDIVIDUAL' | 'POOLED';
 
     apply_seat_increase_config?: SubscriptionConfig.ApplySeatIncreaseConfig;
@@ -681,7 +689,7 @@ export namespace Contract {
      * Configuration for the billing provider. The structure of this object is specific
      * to the billing provider.
      */
-    configuration: CustomerBillingProviderConfiguration.Configuration;
+    configuration: { [key: string]: unknown };
 
     customer_id: string;
 
@@ -711,26 +719,6 @@ export namespace Contract {
   }
 
   export namespace CustomerBillingProviderConfiguration {
-    /**
-     * Configuration for the billing provider. The structure of this object is specific
-     * to the billing provider.
-     */
-    export interface Configuration {
-      /**
-       * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-       * with `aws_license_arn`.
-       */
-      aws_customer_account_id?: string;
-
-      /**
-       * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-       * this purchase. Must be sent together with `aws_customer_account_id`.
-       */
-      aws_license_arn?: string;
-
-      [k: string]: unknown;
-    }
-
     /**
      * An individual rule that, when evaluated to true, indicates that any invoices for
      * this billing provider will not be sent to its associated destination for the
@@ -1457,7 +1445,7 @@ export namespace ContractV2 {
        * Configuration for the billing provider. The structure of this object is specific
        * to the billing provider.
        */
-      configuration: BillingProviderConfiguration.Configuration;
+      configuration: { [key: string]: unknown };
 
       customer_id: string;
 
@@ -1487,26 +1475,6 @@ export namespace ContractV2 {
     }
 
     export namespace BillingProviderConfiguration {
-      /**
-       * Configuration for the billing provider. The structure of this object is specific
-       * to the billing provider.
-       */
-      export interface Configuration {
-        /**
-         * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-         * with `aws_license_arn`.
-         */
-        aws_customer_account_id?: string;
-
-        /**
-         * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-         * this purchase. Must be sent together with `aws_customer_account_id`.
-         */
-        aws_license_arn?: string;
-
-        [k: string]: unknown;
-      }
-
       /**
        * An individual rule that, when evaluated to true, indicates that any invoices for
        * this billing provider will not be sent to its associated destination for the
@@ -1791,7 +1759,7 @@ export namespace ContractV2 {
      * Configuration for the billing provider. The structure of this object is specific
      * to the billing provider.
      */
-    configuration: CustomerBillingProviderConfiguration.Configuration;
+    configuration: { [key: string]: unknown };
 
     customer_id: string;
 
@@ -1821,26 +1789,6 @@ export namespace ContractV2 {
   }
 
   export namespace CustomerBillingProviderConfiguration {
-    /**
-     * Configuration for the billing provider. The structure of this object is specific
-     * to the billing provider.
-     */
-    export interface Configuration {
-      /**
-       * AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-       * with `aws_license_arn`.
-       */
-      aws_customer_account_id?: string;
-
-      /**
-       * AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-       * this purchase. Must be sent together with `aws_customer_account_id`.
-       */
-      aws_license_arn?: string;
-
-      [k: string]: unknown;
-    }
-
     /**
      * An individual rule that, when evaluated to true, indicates that any invoices for
      * this billing provider will not be sent to its associated destination for the
@@ -2520,6 +2468,10 @@ export namespace ContractV2 {
 
     name?: string;
 
+    paid_quantity?: number;
+
+    payment_gate_config?: Subscription.PaymentGateConfig;
+
     /**
      * Custom fields from the subscription product referenced by
      * `subscription_rate.product`. These are distinct from the subscription instance's
@@ -2528,6 +2480,8 @@ export namespace ContractV2 {
     product_custom_fields?: { [key: string]: string };
 
     seat_config?: Subscription.SeatConfig;
+
+    status?: 'NOT_STARTED' | 'INCOMPLETE' | 'ACTIVE' | 'UNPAID' | 'ENDED';
   }
 
   export namespace Subscription {
@@ -2616,6 +2570,18 @@ export namespace ContractV2 {
        * own scheduled invoice.
        */
       invoice_placement: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+    }
+
+    export interface PaymentGateConfig {
+      /**
+       * Successful Stripe payment gates access to the subscription.
+       */
+      payment_gate_type: 'STRIPE';
+
+      /**
+       * Determines whether Stripe calculates tax for the payment-gated subscription.
+       */
+      tax_type?: 'NONE' | 'STRIPE';
     }
 
     export interface SeatConfig {
@@ -3450,6 +3416,14 @@ export namespace Credit {
    * recurring credit with a subscription attached.
    */
   export interface SubscriptionConfig {
+    /**
+     * Controls when a customer can access this credit when the attached subscription
+     * is payment-gated. `BILLING_PERIOD_PAID` releases the credit after payment for
+     * its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the credit after
+     * the first payment.
+     */
+    access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
     allocation?: 'INDIVIDUAL' | 'POOLED';
 
     apply_seat_increase_config?: SubscriptionConfig.ApplySeatIncreaseConfig;
@@ -4271,6 +4245,15 @@ export interface RecurringCommitSubscriptionConfig {
   apply_seat_increase_config: RecurringCommitSubscriptionConfig.ApplySeatIncreaseConfig;
 
   subscription_id: string;
+
+  /**
+   * Controls when a customer can access recurring commit or credit child balances
+   * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+   * each balance after payment for its billing period.
+   * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+   * payment.
+   */
+  access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
 }
 
 export namespace RecurringCommitSubscriptionConfig {
@@ -4543,6 +4526,10 @@ export interface Subscription {
 
   name?: string;
 
+  paid_quantity?: number;
+
+  payment_gate_config?: Subscription.PaymentGateConfig;
+
   /**
    * Custom fields from the subscription product referenced by
    * `subscription_rate.product`. These are distinct from the subscription instance's
@@ -4551,6 +4538,8 @@ export interface Subscription {
   product_custom_fields?: { [key: string]: string };
 
   seat_config?: Subscription.SeatConfig;
+
+  status?: 'NOT_STARTED' | 'INCOMPLETE' | 'ACTIVE' | 'UNPAID' | 'ENDED';
 }
 
 export namespace Subscription {
@@ -4640,6 +4629,18 @@ export namespace Subscription {
      * own scheduled invoice.
      */
     invoice_placement: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+  }
+
+  export interface PaymentGateConfig {
+    /**
+     * Successful Stripe payment gates access to the subscription.
+     */
+    payment_gate_type: 'STRIPE';
+
+    /**
+     * Determines whether Stripe calculates tax for the payment-gated subscription.
+     */
+    tax_type?: 'NONE' | 'STRIPE';
   }
 
   export interface SeatConfig {

@@ -442,6 +442,12 @@ export namespace ContractEditResponse {
            */
           do_not_invoice?: boolean;
 
+          /**
+           * Fiat minor units (for example, USD cents) charged per unused native unit of a
+           * quantity-based postpaid commit.
+           */
+          quantity_to_fiat_conversion_rate?: number;
+
           schedule_items?: Array<InvoiceSchedule.ScheduleItem>;
         }
 
@@ -1186,6 +1192,10 @@ export namespace ContractEditResponse {
 
         name?: string;
 
+        paid_quantity?: number;
+
+        payment_gate_config?: AddSubscription.PaymentGateConfig;
+
         /**
          * Custom fields from the subscription product referenced by
          * `subscription_rate.product`. These are distinct from the subscription instance's
@@ -1194,6 +1204,8 @@ export namespace ContractEditResponse {
         product_custom_fields?: { [key: string]: string };
 
         seat_config?: AddSubscription.SeatConfig;
+
+        status?: 'NOT_STARTED' | 'INCOMPLETE' | 'ACTIVE' | 'UNPAID' | 'ENDED';
       }
 
       export namespace AddSubscription {
@@ -1282,6 +1294,18 @@ export namespace ContractEditResponse {
            * own scheduled invoice.
            */
           invoice_placement: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+        }
+
+        export interface PaymentGateConfig {
+          /**
+           * Successful Stripe payment gates access to the subscription.
+           */
+          payment_gate_type: 'STRIPE';
+
+          /**
+           * Determines whether Stripe calculates tax for the payment-gated subscription.
+           */
+          tax_type?: 'NONE' | 'STRIPE';
         }
 
         export interface SeatConfig {
@@ -1436,6 +1460,12 @@ export namespace ContractEditResponse {
 
         export interface InvoiceSchedule {
           add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
+
+          /**
+           * Updated fiat minor units (for example, USD cents) charged per unused native unit
+           * of a quantity-based postpaid commit.
+           */
+          quantity_to_fiat_conversion_rate?: number;
 
           remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
@@ -1606,6 +1636,14 @@ export namespace ContractEditResponse {
            * schedule will not generate an invoice.
            */
           do_not_invoice?: boolean;
+
+          /**
+           * Positive conversion rate from unused quantity units to the invoice currency.
+           * Required when adding quantity postpaid commits. Specify invoice amount or both
+           * unit_price and quantity; the invoice total must equal access quantity times this
+           * rate.
+           */
+          quantity_to_fiat_conversion_rate?: number;
 
           /**
            * Enter the unit price and quantity for the charge or instead only send the
@@ -1967,6 +2005,12 @@ export namespace ContractEditResponse {
       export namespace UpdateScheduledCharge {
         export interface InvoiceSchedule {
           add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
+
+          /**
+           * Updated fiat minor units (for example, USD cents) charged per unused native unit
+           * of a quantity-based postpaid commit.
+           */
+          quantity_to_fiat_conversion_rate?: number;
 
           remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
@@ -2341,6 +2385,12 @@ export namespace ContractGetEditHistoryResponse {
          * If true, this schedule will not generate an invoice.
          */
         do_not_invoice?: boolean;
+
+        /**
+         * Fiat minor units (for example, USD cents) charged per unused native unit of a
+         * quantity-based postpaid commit.
+         */
+        quantity_to_fiat_conversion_rate?: number;
 
         schedule_items?: Array<InvoiceSchedule.ScheduleItem>;
       }
@@ -3086,6 +3136,10 @@ export namespace ContractGetEditHistoryResponse {
 
       name?: string;
 
+      paid_quantity?: number;
+
+      payment_gate_config?: AddSubscription.PaymentGateConfig;
+
       /**
        * Custom fields from the subscription product referenced by
        * `subscription_rate.product`. These are distinct from the subscription instance's
@@ -3094,6 +3148,8 @@ export namespace ContractGetEditHistoryResponse {
       product_custom_fields?: { [key: string]: string };
 
       seat_config?: AddSubscription.SeatConfig;
+
+      status?: 'NOT_STARTED' | 'INCOMPLETE' | 'ACTIVE' | 'UNPAID' | 'ENDED';
     }
 
     export namespace AddSubscription {
@@ -3182,6 +3238,18 @@ export namespace ContractGetEditHistoryResponse {
          * own scheduled invoice.
          */
         invoice_placement: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+      }
+
+      export interface PaymentGateConfig {
+        /**
+         * Successful Stripe payment gates access to the subscription.
+         */
+        payment_gate_type: 'STRIPE';
+
+        /**
+         * Determines whether Stripe calculates tax for the payment-gated subscription.
+         */
+        tax_type?: 'NONE' | 'STRIPE';
       }
 
       export interface SeatConfig {
@@ -3336,6 +3404,12 @@ export namespace ContractGetEditHistoryResponse {
 
       export interface InvoiceSchedule {
         add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
+
+        /**
+         * Updated fiat minor units (for example, USD cents) charged per unused native unit
+         * of a quantity-based postpaid commit.
+         */
+        quantity_to_fiat_conversion_rate?: number;
 
         remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
@@ -3506,6 +3580,14 @@ export namespace ContractGetEditHistoryResponse {
          * schedule will not generate an invoice.
          */
         do_not_invoice?: boolean;
+
+        /**
+         * Positive conversion rate from unused quantity units to the invoice currency.
+         * Required when adding quantity postpaid commits. Specify invoice amount or both
+         * unit_price and quantity; the invoice total must equal access quantity times this
+         * rate.
+         */
+        quantity_to_fiat_conversion_rate?: number;
 
         /**
          * Enter the unit price and quantity for the charge or instead only send the
@@ -3867,6 +3949,12 @@ export namespace ContractGetEditHistoryResponse {
     export namespace UpdateScheduledCharge {
       export interface InvoiceSchedule {
         add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
+
+        /**
+         * Updated fiat minor units (for example, USD cents) charged per unused native unit
+         * of a quantity-based postpaid commit.
+         */
+        quantity_to_fiat_conversion_rate?: number;
 
         remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
@@ -4315,8 +4403,8 @@ export namespace ContractEditParams {
 
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the committed quantity units.
      */
     access_schedule?: AddCommit.AccessSchedule;
 
@@ -4355,10 +4443,11 @@ export namespace ContractEditParams {
     hierarchy_configuration?: Shared.CommitHierarchyConfiguration;
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+     * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+     * not provided, this will be a "complimentary" commit with no invoice.
      */
     invoice_schedule?: AddCommit.InvoiceSchedule;
 
@@ -4415,8 +4504,8 @@ export namespace ContractEditParams {
   export namespace AddCommit {
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the committed quantity units.
      */
     export interface AccessSchedule {
       schedule_items: Array<AccessSchedule.ScheduleItem>;
@@ -4448,10 +4537,11 @@ export namespace ContractEditParams {
     }
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+     * access quantity times the conversion rate. Optional for "PREPAID" commits: if
+     * not provided, this will be a "complimentary" commit with no invoice.
      */
     export interface InvoiceSchedule {
       /**
@@ -4464,6 +4554,14 @@ export namespace ContractEditParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -4781,6 +4879,14 @@ export namespace ContractEditParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -5290,6 +5396,15 @@ export namespace ContractEditParams {
       subscription_id: string;
 
       /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+       * each balance after payment for its billing period.
+       * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+       * payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+      /**
        * If set to POOLED, allocation added per seat is pooled across the account. If set
        * to INDIVIDUAL, each seat in the subscription will have its own allocation.
        */
@@ -5497,6 +5612,15 @@ export namespace ContractEditParams {
       subscription_id: string;
 
       /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+       * each balance after payment for its billing period.
+       * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+       * payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+      /**
        * If set to POOLED, allocation added per seat is pooled across the account. If set
        * to INDIVIDUAL, each seat in the subscription will have its own allocation.
        */
@@ -5630,6 +5754,14 @@ export namespace ContractEditParams {
        * schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Positive conversion rate from unused quantity units to the invoice currency.
+       * Required when adding quantity postpaid commits. Specify invoice amount or both
+       * unit_price and quantity; the invoice total must equal access quantity times this
+       * rate.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       /**
        * Enter the unit price and quantity for the charge or instead only send the
@@ -5773,6 +5905,8 @@ export namespace ContractEditParams {
 
     name?: string;
 
+    payment_gate_config?: AddSubscription.PaymentGateConfig;
+
     /**
      * Determines how the subscription's quantity is controlled. Defaults to
      * QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
@@ -5858,6 +5992,21 @@ export namespace ContractEditParams {
        * own scheduled invoice. Defaults to ON_USAGE_INVOICE if omitted.
        */
       invoice_placement?: 'ON_SCHEDULED_INVOICE' | 'ON_USAGE_INVOICE';
+    }
+
+    export interface PaymentGateConfig {
+      /**
+       * Gate access to the subscription based on successful collection of payment.
+       * Select STRIPE for Metronome to facilitate payment via Stripe.
+       */
+      payment_gate_type: 'STRIPE';
+
+      /**
+       * Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+       * not wish Metronome to calculate tax on your behalf. Leaving this field blank
+       * will default to NONE.
+       */
+      tax_type?: 'NONE' | 'STRIPE';
     }
 
     export interface SeatConfig {
@@ -5980,6 +6129,14 @@ export namespace ContractEditParams {
 
     export interface InvoiceSchedule {
       add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
+
+      /**
+       * Updated fiat minor units (for example, USD cents) charged per unused native
+       * unit. Omit to retain the current rate when editing quantity or dates. Only
+       * supported for quantity postpaid commits; omit invoice item amounts, quantities,
+       * and unit prices.
+       */
+      quantity_to_fiat_conversion_rate?: number;
 
       remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
@@ -6372,6 +6529,14 @@ export namespace ContractEditParams {
     export interface InvoiceSchedule {
       add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
 
+      /**
+       * Updated fiat minor units (for example, USD cents) charged per unused native
+       * unit. Omit to retain the current rate when editing quantity or dates. Only
+       * supported for quantity postpaid commits; omit invoice item amounts, quantities,
+       * and unit prices.
+       */
+      quantity_to_fiat_conversion_rate?: number;
+
       remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
       update_schedule_items?: Array<InvoiceSchedule.UpdateScheduleItem>;
@@ -6724,6 +6889,14 @@ export namespace ContractEditCommitParams {
 
   export interface InvoiceSchedule {
     add_schedule_items?: Array<InvoiceSchedule.AddScheduleItem>;
+
+    /**
+     * Updated fiat minor units (for example, USD cents) charged per unused native
+     * unit. Omit to retain the current rate when editing quantity or dates. Only
+     * supported for quantity postpaid commits; omit invoice item amounts, quantities,
+     * and unit prices.
+     */
+    quantity_to_fiat_conversion_rate?: number;
 
     remove_schedule_items?: Array<InvoiceSchedule.RemoveScheduleItem>;
 
