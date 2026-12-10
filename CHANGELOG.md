@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.13.0](https://github.com/Metronome-Industries/metronome-node/compare/v3.12.0...v3.13.0) (2026-12-10)
+
+
+### Features
+
+* add fields and endpoint to support payment gated subscriptions ([f94b1ed](https://github.com/Metronome-Industries/metronome-node/commit/f94b1ed0019484dac805b25ccb3acfb8a59b261e))
+
+
+### Chores
+
+* promote SDK changes from staging ([8643a93](https://github.com/Metronome-Industries/metronome-node/commit/8643a93cbae510eae020ad5c3b7a107e13fd0e34))
+
 ## [3.12.0](https://github.com/Metronome-Industries/metronome-node/compare/v3.11.0...v3.12.0) (2026-12-04)
 
 
