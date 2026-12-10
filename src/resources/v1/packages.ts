@@ -391,6 +391,12 @@ export namespace PackageRetrieveResponse {
         do_not_invoice: boolean;
 
         schedule_items: Array<InvoiceSchedule.ScheduleItem>;
+
+        /**
+         * Fiat minor units (for example, USD cents) charged per unused native unit of a
+         * quantity-based postpaid commit.
+         */
+        quantity_to_fiat_conversion_rate?: number;
       }
 
       export namespace InvoiceSchedule {
@@ -510,6 +516,12 @@ export namespace PackageRetrieveResponse {
         credit_type: Shared.CreditTypeData;
 
         schedule_items: Array<Schedule.ScheduleItem>;
+
+        /**
+         * Fiat minor units (for example, USD cents) charged per unused native unit of a
+         * quantity-based postpaid commit.
+         */
+        quantity_to_fiat_conversion_rate?: number;
       }
 
       export namespace Schedule {
@@ -843,6 +855,14 @@ export namespace PackageRetrieveResponse {
         apply_seat_increase_config: SubscriptionConfig.ApplySeatIncreaseConfig;
 
         subscription_template_id: string;
+
+        /**
+         * Controls when a customer can access recurring commit or credit child balances
+         * when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+         * balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+         * releases all balances after the first payment.
+         */
+        access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
       }
 
       export namespace SubscriptionConfig {
@@ -1037,6 +1057,14 @@ export namespace PackageRetrieveResponse {
         apply_seat_increase_config: SubscriptionConfig.ApplySeatIncreaseConfig;
 
         subscription_template_id: string;
+
+        /**
+         * Controls when a customer can access recurring commit or credit child balances
+         * when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+         * balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+         * releases all balances after the first payment.
+         */
+        access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
       }
 
       export namespace SubscriptionConfig {
@@ -1103,6 +1131,8 @@ export namespace PackageRetrieveResponse {
       initial_quantity?: number;
 
       name?: string;
+
+      payment_gate_config?: Subscription.PaymentGateConfig;
 
       /**
        * Determines how the subscription's quantity is controlled. Defaults to
@@ -1185,6 +1215,18 @@ export namespace PackageRetrieveResponse {
         unit: 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS';
 
         value: number;
+      }
+
+      export interface PaymentGateConfig {
+        /**
+         * Successful Stripe payment gates access to the subscription.
+         */
+        payment_gate_type: 'STRIPE';
+
+        /**
+         * Determines whether Stripe calculates tax for the payment-gated subscription.
+         */
+        tax_type?: 'NONE' | 'STRIPE';
       }
 
       export interface SeatConfig {
@@ -1413,6 +1455,12 @@ export namespace PackageListResponse {
       do_not_invoice: boolean;
 
       schedule_items: Array<InvoiceSchedule.ScheduleItem>;
+
+      /**
+       * Fiat minor units (for example, USD cents) charged per unused native unit of a
+       * quantity-based postpaid commit.
+       */
+      quantity_to_fiat_conversion_rate?: number;
     }
 
     export namespace InvoiceSchedule {
@@ -1532,6 +1580,12 @@ export namespace PackageListResponse {
       credit_type: Shared.CreditTypeData;
 
       schedule_items: Array<Schedule.ScheduleItem>;
+
+      /**
+       * Fiat minor units (for example, USD cents) charged per unused native unit of a
+       * quantity-based postpaid commit.
+       */
+      quantity_to_fiat_conversion_rate?: number;
     }
 
     export namespace Schedule {
@@ -1865,6 +1919,14 @@ export namespace PackageListResponse {
       apply_seat_increase_config: SubscriptionConfig.ApplySeatIncreaseConfig;
 
       subscription_template_id: string;
+
+      /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+       * balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+       * releases all balances after the first payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
     }
 
     export namespace SubscriptionConfig {
@@ -2059,6 +2121,14 @@ export namespace PackageListResponse {
       apply_seat_increase_config: SubscriptionConfig.ApplySeatIncreaseConfig;
 
       subscription_template_id: string;
+
+      /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+       * balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+       * releases all balances after the first payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
     }
 
     export namespace SubscriptionConfig {
@@ -2125,6 +2195,8 @@ export namespace PackageListResponse {
     initial_quantity?: number;
 
     name?: string;
+
+    payment_gate_config?: Subscription.PaymentGateConfig;
 
     /**
      * Determines how the subscription's quantity is controlled. Defaults to
@@ -2207,6 +2279,18 @@ export namespace PackageListResponse {
       unit: 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS';
 
       value: number;
+    }
+
+    export interface PaymentGateConfig {
+      /**
+       * Successful Stripe payment gates access to the subscription.
+       */
+      payment_gate_type: 'STRIPE';
+
+      /**
+       * Determines whether Stripe calculates tax for the payment-gated subscription.
+       */
+      tax_type?: 'NONE' | 'STRIPE';
     }
 
     export interface SeatConfig {
@@ -2342,8 +2426,8 @@ export namespace PackageCreateParams {
   export interface Commit {
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the native unit obligation.
      */
     access_schedule: Commit.AccessSchedule;
 
@@ -2376,10 +2460,11 @@ export namespace PackageCreateParams {
     description?: string;
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and invoice items containing only date_offset.
+     * Optional for "PREPAID" commits: if not provided, this will be a "complimentary"
+     * commit with no invoice.
      */
     invoice_schedule?: Commit.InvoiceSchedule;
 
@@ -2419,8 +2504,8 @@ export namespace PackageCreateParams {
   export namespace Commit {
     /**
      * Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-     * commits only one schedule item is allowed and amount must match invoice_schedule
-     * total.
+     * commits only one schedule item is allowed. Spend access must match the invoice
+     * total; quantity access specifies the native unit obligation.
      */
     export interface AccessSchedule {
       schedule_items: Array<AccessSchedule.ScheduleItem>;
@@ -2477,14 +2562,16 @@ export namespace PackageCreateParams {
     }
 
     /**
-     * Required for "POSTPAID" commits: the true up invoice will be generated at this
-     * time and only one schedule item is allowed; the total must match access_schedule
-     * amount. Optional for "PREPAID" commits: if not provided, this will be a
-     * "complimentary" commit with no invoice.
+     * Required for "POSTPAID" commits: one true-up invoice date at or after access
+     * ends. Spend totals must match access; quantity commits require
+     * quantity_to_fiat_conversion_rate and invoice items containing only date_offset.
+     * Optional for "PREPAID" commits: if not provided, this will be a "complimentary"
+     * commit with no invoice.
      */
     export interface InvoiceSchedule {
       /**
-       * Either provide amount or provide both unit_price and quantity.
+       * Provide both unit_price and quantity, except for quantity postpaid commits,
+       * which require only date_offset.
        */
       schedule_items: Array<InvoiceSchedule.ScheduleItem>;
 
@@ -2497,6 +2584,13 @@ export namespace PackageCreateParams {
        * If true, this schedule will not generate an invoice.
        */
       do_not_invoice?: boolean;
+
+      /**
+       * Fiat minor units (for example, USD cents) per unused native unit of a
+       * quantity-based postpaid commit. When provided, invoice items contain only
+       * date_offset.
+       */
+      quantity_to_fiat_conversion_rate?: number;
     }
 
     export namespace InvoiceSchedule {
@@ -2510,13 +2604,13 @@ export namespace PackageCreateParams {
          * Quantity for the charge. Will be multiplied by unit_price to determine the
          * amount.
          */
-        quantity: number;
+        quantity?: number;
 
         /**
          * Unit price for the charge. Will be multiplied by quantity to determine the
          * amount.
          */
-        unit_price: number;
+        unit_price?: number;
       }
 
       export namespace ScheduleItem {
@@ -3064,6 +3158,15 @@ export namespace PackageCreateParams {
       subscription_id: string;
 
       /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+       * each balance after payment for its billing period.
+       * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+       * payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+      /**
        * If set to POOLED, allocation added per seat is pooled across the account. If set
        * to INDIVIDUAL, each seat in the subscription will have its own allocation.
        */
@@ -3283,6 +3386,15 @@ export namespace PackageCreateParams {
       subscription_id: string;
 
       /**
+       * Controls when a customer can access recurring commit or credit child balances
+       * when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+       * each balance after payment for its billing period.
+       * `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+       * payment.
+       */
+      access_policy?: 'BILLING_PERIOD_PAID' | 'INITIAL_BILLING_PERIOD_PAID_ONLY';
+
+      /**
        * If set to POOLED, allocation added per seat is pooled across the account. If set
        * to INDIVIDUAL, each seat in the subscription will have its own allocation.
        */
@@ -3324,7 +3436,8 @@ export namespace PackageCreateParams {
      */
     export interface Schedule {
       /**
-       * Either provide amount or provide both unit_price and quantity.
+       * Provide both unit_price and quantity, except for quantity postpaid commits,
+       * which require only date_offset.
        */
       schedule_items: Array<Schedule.ScheduleItem>;
 
@@ -3332,6 +3445,13 @@ export namespace PackageCreateParams {
        * Defaults to USD (cents) if not passed.
        */
       credit_type_id?: string;
+
+      /**
+       * Fiat minor units (for example, USD cents) per unused native unit of a
+       * quantity-based postpaid commit. When provided, invoice items contain only
+       * date_offset.
+       */
+      quantity_to_fiat_conversion_rate?: number;
     }
 
     export namespace Schedule {
@@ -3345,13 +3465,13 @@ export namespace PackageCreateParams {
          * Quantity for the charge. Will be multiplied by unit_price to determine the
          * amount.
          */
-        quantity: number;
+        quantity?: number;
 
         /**
          * Unit price for the charge. Will be multiplied by quantity to determine the
          * amount.
          */
-        unit_price: number;
+        unit_price?: number;
       }
 
       export namespace ScheduleItem {
@@ -3422,6 +3542,8 @@ export namespace PackageCreateParams {
     initial_quantity?: number;
 
     name?: string;
+
+    payment_gate_config?: Subscription.PaymentGateConfig;
 
     /**
      * Determines how the subscription's quantity is controlled. Defaults to
@@ -3532,6 +3654,21 @@ export namespace PackageCreateParams {
       unit: 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS';
 
       value: number;
+    }
+
+    export interface PaymentGateConfig {
+      /**
+       * Gate access to the subscription based on successful collection of payment.
+       * Select STRIPE for Metronome to facilitate payment via Stripe.
+       */
+      payment_gate_type: 'STRIPE';
+
+      /**
+       * Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+       * not wish Metronome to calculate tax on your behalf. Leaving this field blank
+       * will default to NONE.
+       */
+      tax_type?: 'NONE' | 'STRIPE';
     }
 
     export interface SeatConfig {

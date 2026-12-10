@@ -106,6 +106,7 @@ describe('resource contracts', () => {
           invoice_schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -191,6 +192,7 @@ describe('resource contracts', () => {
           schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -358,6 +360,7 @@ describe('resource contracts', () => {
           subscription_config: {
             apply_seat_increase_config: { is_prorated: true },
             subscription_id: 'subscription_id',
+            access_policy: 'BILLING_PERIOD_PAID',
             allocation: 'POOLED',
           },
           temporary_id: 'temporary_id',
@@ -399,6 +402,7 @@ describe('resource contracts', () => {
           subscription_config: {
             apply_seat_increase_config: { is_prorated: true },
             subscription_id: 'subscription_id',
+            access_policy: 'BILLING_PERIOD_PAID',
             allocation: 'POOLED',
           },
           temporary_id: 'temporary_id',
@@ -436,6 +440,7 @@ describe('resource contracts', () => {
           schedule: {
             credit_type_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             do_not_invoice: true,
+            quantity_to_fiat_conversion_rate: 0,
             recurring_schedule: {
               amount_distribution: 'DIVIDED',
               ending_before: '2019-12-27T18:11:19.117Z',
@@ -517,6 +522,7 @@ describe('resource contracts', () => {
           ending_before: '2019-12-27T18:11:19.117Z',
           initial_quantity: 0,
           name: 'name',
+          payment_gate_config: { payment_gate_type: 'STRIPE', tax_type: 'NONE' },
           quantity_management_mode: 'SEAT_BASED',
           seat_config: {
             initial_seat_ids: ['string'],
@@ -568,6 +574,7 @@ describe('resource contracts', () => {
                 unit_price: 0,
               },
             ],
+            quantity_to_fiat_conversion_rate: 0,
             remove_schedule_items: [{ id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],
             update_schedule_items: [
               {
@@ -710,6 +717,7 @@ describe('resource contracts', () => {
                 unit_price: 0,
               },
             ],
+            quantity_to_fiat_conversion_rate: 0,
             remove_schedule_items: [{ id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],
             update_schedule_items: [
               {
@@ -826,6 +834,7 @@ describe('resource contracts', () => {
             unit_price: 0,
           },
         ],
+        quantity_to_fiat_conversion_rate: 0,
         remove_schedule_items: [{ id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],
         update_schedule_items: [
           {
