@@ -687,6 +687,11 @@ export namespace PackageRetrieveResponse {
        */
       applicable_product_tags?: Array<string>;
 
+      /**
+       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+       */
+      custom_fields?: { [key: string]: string };
+
       description?: string;
 
       /**
@@ -918,6 +923,11 @@ export namespace PackageRetrieveResponse {
        * Will be passed down to the individual commits
        */
       applicable_product_tags?: Array<string>;
+
+      /**
+       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+       */
+      custom_fields?: { [key: string]: string };
 
       description?: string;
 
@@ -1751,6 +1761,11 @@ export namespace PackageListResponse {
      */
     applicable_product_tags?: Array<string>;
 
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
     description?: string;
 
     /**
@@ -1982,6 +1997,11 @@ export namespace PackageListResponse {
      * Will be passed down to the individual commits
      */
     applicable_product_tags?: Array<string>;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     description?: string;
 
@@ -2971,6 +2991,11 @@ export namespace PackageCreateParams {
     applicable_product_tags?: Array<string>;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -3227,6 +3252,11 @@ export namespace PackageCreateParams {
      * Will be passed down to the individual commits
      */
     applicable_product_tags?: Array<string>;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits

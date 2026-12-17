@@ -139,7 +139,7 @@ export class CustomFields extends APIResource {
    * Sets custom field values on a specific Metronome entity instance. Overwrites
    * existing values for matching keys while preserving other fields. All updates are
    * transactional—either all values are set or none are. Custom field values are
-   * limited to 200 characters each.
+   * limited to 400 characters each.
    *
    * Adding or updating custom fields on credits, commits, or contracts does not emit
    * `credit.edit`, `commit.edit`, or `contract.edit` events.
@@ -190,7 +190,11 @@ export interface CustomFieldListKeysResponse {
     | 'package_commit'
     | 'package_credit'
     | 'package_subscription'
-    | 'package_scheduled_charge';
+    | 'package_scheduled_charge'
+    | 'recurring_commit'
+    | 'recurring_credit'
+    | 'package_recurring_commit'
+    | 'package_recurring_credit';
 
   key: string;
 }
@@ -220,7 +224,11 @@ export interface CustomFieldAddKeyParams {
     | 'package_commit'
     | 'package_credit'
     | 'package_subscription'
-    | 'package_scheduled_charge';
+    | 'package_scheduled_charge'
+    | 'recurring_commit'
+    | 'recurring_credit'
+    | 'package_recurring_commit'
+    | 'package_recurring_credit';
 
   key: string;
 }
@@ -248,7 +256,11 @@ export interface CustomFieldDeleteValuesParams {
     | 'package_commit'
     | 'package_credit'
     | 'package_subscription'
-    | 'package_scheduled_charge';
+    | 'package_scheduled_charge'
+    | 'recurring_commit'
+    | 'recurring_credit'
+    | 'package_recurring_commit'
+    | 'package_recurring_credit';
 
   entity_id: string;
 
@@ -282,6 +294,10 @@ export interface CustomFieldListKeysParams extends CursorPageWithoutLimitParams 
     | 'package_credit'
     | 'package_subscription'
     | 'package_scheduled_charge'
+    | 'recurring_commit'
+    | 'recurring_credit'
+    | 'package_recurring_commit'
+    | 'package_recurring_credit'
   >;
 }
 
@@ -308,7 +324,11 @@ export interface CustomFieldRemoveKeyParams {
     | 'package_commit'
     | 'package_credit'
     | 'package_subscription'
-    | 'package_scheduled_charge';
+    | 'package_scheduled_charge'
+    | 'recurring_commit'
+    | 'recurring_credit'
+    | 'package_recurring_commit'
+    | 'package_recurring_credit';
 
   key: string;
 }
@@ -341,7 +361,11 @@ export interface CustomFieldSetValuesParams {
     | 'package_commit'
     | 'package_credit'
     | 'package_subscription'
-    | 'package_scheduled_charge';
+    | 'package_scheduled_charge'
+    | 'recurring_commit'
+    | 'recurring_credit'
+    | 'package_recurring_commit'
+    | 'package_recurring_credit';
 
   entity_id: string;
 }

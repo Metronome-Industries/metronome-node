@@ -1955,6 +1955,11 @@ export namespace ContractV2 {
     contract?: RecurringCommit.Contract;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -2157,6 +2162,11 @@ export namespace ContractV2 {
     applicable_product_tags?: Array<string>;
 
     contract?: RecurringCredit.Contract;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits
@@ -2762,6 +2772,11 @@ export namespace ContractWithoutAmendments {
     contract?: RecurringCommit.Contract;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -2966,6 +2981,11 @@ export namespace ContractWithoutAmendments {
     applicable_product_tags?: Array<string>;
 
     contract?: RecurringCredit.Contract;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits

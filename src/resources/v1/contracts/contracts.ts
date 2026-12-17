@@ -1124,6 +1124,11 @@ export namespace ContractCreateResponse {
         contract?: RecurringCommit.Contract;
 
         /**
+         * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+         */
+        custom_fields?: { [key: string]: string };
+
+        /**
          * Will be passed down to the individual commits
          */
         description?: string;
@@ -1328,6 +1333,11 @@ export namespace ContractCreateResponse {
         applicable_product_tags?: Array<string>;
 
         contract?: RecurringCredit.Contract;
+
+        /**
+         * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+         */
+        custom_fields?: { [key: string]: string };
 
         /**
          * Will be passed down to the individual commits
@@ -1925,6 +1935,13 @@ export interface ContractCreateParams {
    * inclusive contract start time
    */
   starting_at: string;
+
+  /**
+   * If true, `starting_at` and `ending_before` may fall off an hour boundary (e.g.
+   * 1:30 instead of 1:00). Defaults to false, which requires both to be on an hour
+   * boundary.
+   */
+  allow_subhour_alignment?: boolean;
 
   /**
    * The billing provider configuration associated with a contract. Provide either an
@@ -3549,6 +3566,11 @@ export namespace ContractCreateParams {
       applicable_product_tags?: Array<string>;
 
       /**
+       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+       */
+      custom_fields?: { [key: string]: string };
+
+      /**
        * Will be passed down to the individual commits
        */
       description?: string;
@@ -3809,6 +3831,11 @@ export namespace ContractCreateParams {
        * Will be passed down to the individual commits
        */
       applicable_product_tags?: Array<string>;
+
+      /**
+       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+       */
+      custom_fields?: { [key: string]: string };
 
       /**
        * Will be passed down to the individual commits
@@ -4501,6 +4528,11 @@ export namespace ContractCreateParams {
     applicable_product_tags?: Array<string>;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -4744,6 +4776,11 @@ export namespace ContractCreateParams {
      * Will be passed down to the individual commits
      */
     applicable_product_tags?: Array<string>;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits
@@ -6878,6 +6915,12 @@ export interface ContractUpdateEndDateParams {
    * invoices. Defaults to true.
    */
   allow_ending_before_finalized_invoice?: boolean;
+
+  /**
+   * If true, `ending_before` may fall off an hour boundary (e.g. 1:30 instead of
+   * 1:00). Defaults to false, which requires it to be on an hour boundary.
+   */
+  allow_subhour_alignment?: boolean;
 
   /**
    * RFC 3339 timestamp indicating when the contract will end (exclusive). If not
