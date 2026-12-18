@@ -3732,7 +3732,8 @@ export interface PaymentGateConfig {
    * Gate access to the commit balance based on successful collection of payment.
    * Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
    * facilitate payment using your own payment integration. Select NONE if you do not
-   * wish to payment gate the commit balance.
+   * wish to payment gate the commit balance. With NONE, Metronome still finalizes
+   * the commit's invoice and sends it to the contract's billing provider.
    */
   payment_gate_type: 'NONE' | 'STRIPE' | 'EXTERNAL';
 
@@ -3794,7 +3795,8 @@ export interface PaymentGateConfigV2 {
    * Gate access to the commit balance based on successful collection of payment.
    * Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
    * facilitate payment using your own payment integration. Select NONE if you do not
-   * wish to payment gate the commit balance.
+   * wish to payment gate the commit balance. With NONE, Metronome still finalizes
+   * the commit's invoice and sends it to the contract's billing provider.
    */
   payment_gate_type: 'NONE' | 'STRIPE' | 'EXTERNAL';
 
