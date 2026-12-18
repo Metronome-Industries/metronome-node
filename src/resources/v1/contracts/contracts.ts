@@ -1124,6 +1124,11 @@ export namespace ContractCreateResponse {
         contract?: RecurringCommit.Contract;
 
         /**
+         * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+         */
+        custom_fields?: { [key: string]: string };
+
+        /**
          * Will be passed down to the individual commits
          */
         description?: string;
@@ -1328,6 +1333,11 @@ export namespace ContractCreateResponse {
         applicable_product_tags?: Array<string>;
 
         contract?: RecurringCredit.Contract;
+
+        /**
+         * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+         */
+        custom_fields?: { [key: string]: string };
 
         /**
          * Will be passed down to the individual commits
@@ -1927,6 +1937,13 @@ export interface ContractCreateParams {
   starting_at: string;
 
   /**
+   * If true, `starting_at` and `ending_before` may fall off an hour boundary (e.g.
+   * 1:30 instead of 1:00). Defaults to false, which requires both to be on an hour
+   * boundary.
+   */
+  allow_subhour_alignment?: boolean;
+
+  /**
    * The billing provider configuration associated with a contract. Provide either an
    * ID or the provider and delivery method.
    */
@@ -2172,7 +2189,9 @@ export namespace ContractCreateParams {
 
     /**
      * If multiple commits are applicable, the one with the lower priority will apply
-     * first.
+     * first. Defaults to 100 if not specified. To consume credits and commits in
+     * earliest-expiration-first order, see
+     * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
      */
     priority?: number;
 
@@ -2415,7 +2434,9 @@ export namespace ContractCreateParams {
 
     /**
      * If multiple credits are applicable, the one with the lower priority will apply
-     * first.
+     * first. Defaults to 100 if not specified. To consume credits and commits in
+     * earliest-expiration-first order, see
+     * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
      */
     priority?: number;
 
@@ -3005,7 +3026,9 @@ export namespace ContractCreateParams {
 
       /**
        * If multiple commits are applicable, the one with the lower priority will apply
-       * first.
+       * first. Defaults to 100 if not specified. To consume credits and commits in
+       * earliest-expiration-first order, see
+       * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
        */
       priority?: number;
 
@@ -3248,7 +3271,9 @@ export namespace ContractCreateParams {
 
       /**
        * If multiple credits are applicable, the one with the lower priority will apply
-       * first.
+       * first. Defaults to 100 if not specified. To consume credits and commits in
+       * earliest-expiration-first order, see
+       * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
        */
       priority?: number;
 
@@ -3549,6 +3574,11 @@ export namespace ContractCreateParams {
       applicable_product_tags?: Array<string>;
 
       /**
+       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+       */
+      custom_fields?: { [key: string]: string };
+
+      /**
        * Will be passed down to the individual commits
        */
       description?: string;
@@ -3809,6 +3839,11 @@ export namespace ContractCreateParams {
        * Will be passed down to the individual commits
        */
       applicable_product_tags?: Array<string>;
+
+      /**
+       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+       */
+      custom_fields?: { [key: string]: string };
 
       /**
        * Will be passed down to the individual commits
@@ -4501,6 +4536,11 @@ export namespace ContractCreateParams {
     applicable_product_tags?: Array<string>;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -4744,6 +4784,11 @@ export namespace ContractCreateParams {
      * Will be passed down to the individual commits
      */
     applicable_product_tags?: Array<string>;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits
@@ -5585,7 +5630,9 @@ export namespace ContractAmendParams {
 
     /**
      * If multiple commits are applicable, the one with the lower priority will apply
-     * first.
+     * first. Defaults to 100 if not specified. To consume credits and commits in
+     * earliest-expiration-first order, see
+     * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
      */
     priority?: number;
 
@@ -5828,7 +5875,9 @@ export namespace ContractAmendParams {
 
     /**
      * If multiple credits are applicable, the one with the lower priority will apply
-     * first.
+     * first. Defaults to 100 if not specified. To consume credits and commits in
+     * earliest-expiration-first order, see
+     * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
      */
     priority?: number;
 
@@ -6878,6 +6927,12 @@ export interface ContractUpdateEndDateParams {
    * invoices. Defaults to true.
    */
   allow_ending_before_finalized_invoice?: boolean;
+
+  /**
+   * If true, `ending_before` may fall off an hour boundary (e.g. 1:30 instead of
+   * 1:00). Defaults to false, which requires it to be on an hour boundary.
+   */
+  allow_subhour_alignment?: boolean;
 
   /**
    * RFC 3339 timestamp indicating when the contract will end (exclusive). If not

@@ -300,9 +300,6 @@ export namespace ContractEditResponse {
 
       add_spend_threshold_configuration?: Shared.SpendThresholdConfigurationV2;
 
-      /**
-       * List of subscriptions on the contract.
-       */
       add_subscriptions?: Array<Edit.AddSubscription>;
 
       add_usage_filters?: Array<Edit.AddUsageFilter>;
@@ -701,6 +698,10 @@ export namespace ContractEditResponse {
         }
       }
 
+      /**
+       * A recurring commit added in a contract edit. Leaves out custom_fields, which
+       * reflect current values rather than the values at the time of the edit.
+       */
       export interface AddRecurringCommit {
         id: string;
 
@@ -905,6 +906,10 @@ export namespace ContractEditResponse {
         }
       }
 
+      /**
+       * A recurring credit added in a contract edit. Leaves out custom_fields, which
+       * reflect current values rather than the values at the time of the edit.
+       */
       export interface AddRecurringCredit {
         id: string;
 
@@ -1134,6 +1139,11 @@ export namespace ContractEditResponse {
         }
       }
 
+      /**
+       * A subscription added in a contract edit. Leaves out the subscription's
+       * custom_fields, which reflect current values rather than the values at the time
+       * of the edit.
+       */
       export interface AddSubscription {
         /**
          * Previous, current, and next billing periods for the subscription.
@@ -1178,11 +1188,6 @@ export namespace ContractEditResponse {
          * unit instead of the fiat currency.
          */
         custom_credit_type_id?: string;
-
-        /**
-         * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-         */
-        custom_fields?: { [key: string]: string };
 
         description?: string;
 
@@ -2244,9 +2249,6 @@ export namespace ContractGetEditHistoryResponse {
 
     add_spend_threshold_configuration?: Shared.SpendThresholdConfigurationV2;
 
-    /**
-     * List of subscriptions on the contract.
-     */
     add_subscriptions?: Array<Data.AddSubscription>;
 
     add_usage_filters?: Array<Data.AddUsageFilter>;
@@ -2645,6 +2647,10 @@ export namespace ContractGetEditHistoryResponse {
       }
     }
 
+    /**
+     * A recurring commit added in a contract edit. Leaves out custom_fields, which
+     * reflect current values rather than the values at the time of the edit.
+     */
     export interface AddRecurringCommit {
       id: string;
 
@@ -2849,6 +2855,10 @@ export namespace ContractGetEditHistoryResponse {
       }
     }
 
+    /**
+     * A recurring credit added in a contract edit. Leaves out custom_fields, which
+     * reflect current values rather than the values at the time of the edit.
+     */
     export interface AddRecurringCredit {
       id: string;
 
@@ -3078,6 +3088,11 @@ export namespace ContractGetEditHistoryResponse {
       }
     }
 
+    /**
+     * A subscription added in a contract edit. Leaves out the subscription's
+     * custom_fields, which reflect current values rather than the values at the time
+     * of the edit.
+     */
     export interface AddSubscription {
       /**
        * Previous, current, and next billing periods for the subscription.
@@ -3122,11 +3137,6 @@ export namespace ContractGetEditHistoryResponse {
        * unit instead of the fiat currency.
        */
       custom_credit_type_id?: string;
-
-      /**
-       * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-       */
-      custom_fields?: { [key: string]: string };
 
       description?: string;
 
@@ -4276,6 +4286,13 @@ export interface ContractEditParams {
   allow_contract_ending_before_finalized_invoice?: boolean;
 
   /**
+   * If true, `update_contract_end_date` may fall off an hour boundary (e.g. 1:30
+   * instead of 1:00). Defaults to false, which requires it to be on an hour
+   * boundary.
+   */
+  allow_subhour_alignment?: boolean;
+
+  /**
    * IDs of commits to archive
    */
   archive_commits?: Array<ContractEditParams.ArchiveCommit>;
@@ -4468,7 +4485,9 @@ export namespace ContractEditParams {
 
     /**
      * If multiple commits are applicable, the one with the lower priority will apply
-     * first.
+     * first. Defaults to 100 if not specified. To consume credits and commits in
+     * earliest-expiration-first order, see
+     * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
      */
     priority?: number;
 
@@ -4784,7 +4803,9 @@ export namespace ContractEditParams {
 
     /**
      * If multiple credits are applicable, the one with the lower priority will apply
-     * first.
+     * first. Defaults to 100 if not specified. To consume credits and commits in
+     * earliest-expiration-first order, see
+     * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
      */
     priority?: number;
 
@@ -5220,6 +5241,11 @@ export namespace ContractEditParams {
     applicable_product_tags?: Array<string>;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -5463,6 +5489,11 @@ export namespace ContractEditParams {
      * Will be passed down to the individual commits
      */
     applicable_product_tags?: Array<string>;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits
@@ -6830,7 +6861,8 @@ export interface ContractEditCommitParams {
 
   /**
    * If multiple commits are applicable, the one with the lower priority will apply
-   * first.
+   * first. To consume credits and commits in earliest-expiration-first order, see
+   * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
    */
   priority?: number | null;
 
@@ -6981,7 +7013,8 @@ export interface ContractEditCreditParams {
 
   /**
    * If multiple commits are applicable, the one with the lower priority will apply
-   * first.
+   * first. To consume credits and commits in earliest-expiration-first order, see
+   * [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
    */
   priority?: number | null;
 

@@ -26,6 +26,7 @@ describe('resource contracts', () => {
     const response = await client.v1.contracts.create({
       customer_id: '13117714-3f05-48e5-a6e9-a66093f13b4d',
       starting_at: '2020-01-01T00:00:00.000Z',
+      allow_subhour_alignment: true,
       billing_provider_configuration: {
         billing_provider: 'stripe',
         billing_provider_configuration_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
@@ -356,6 +357,7 @@ describe('resource contracts', () => {
             anchor_date: '2019-12-27T18:11:19.117Z',
             applicable_product_ids: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
             applicable_product_tags: ['string'],
+            custom_fields: { foo: 'string' },
             description: 'description',
             ending_before: '2019-12-27T18:11:19.117Z',
             hierarchy_configuration: { child_access: { type: 'ALL' } },
@@ -408,6 +410,7 @@ describe('resource contracts', () => {
             anchor_date: '2019-12-27T18:11:19.117Z',
             applicable_product_ids: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
             applicable_product_tags: ['string'],
+            custom_fields: { foo: 'string' },
             description: 'description',
             ending_before: '2019-12-27T18:11:19.117Z',
             hierarchy_configuration: { child_access: { type: 'ALL' } },
@@ -700,6 +703,7 @@ describe('resource contracts', () => {
           anchor_date: '2019-12-27T18:11:19.117Z',
           applicable_product_ids: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
           applicable_product_tags: ['string'],
+          custom_fields: { foo: 'string' },
           description: 'description',
           ending_before: '2019-12-27T18:11:19.117Z',
           hierarchy_configuration: { child_access: { type: 'ALL' } },
@@ -750,6 +754,7 @@ describe('resource contracts', () => {
           anchor_date: '2019-12-27T18:11:19.117Z',
           applicable_product_ids: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
           applicable_product_tags: ['string'],
+          custom_fields: { foo: 'string' },
           description: 'description',
           ending_before: '2019-12-27T18:11:19.117Z',
           hierarchy_configuration: { child_access: { type: 'ALL' } },
@@ -1622,6 +1627,7 @@ describe('resource contracts', () => {
       contract_id: 'd7abd0cd-4ae9-4db7-8676-e986a4ebd8dc',
       customer_id: '13117714-3f05-48e5-a6e9-a66093f13b4d',
       allow_ending_before_finalized_invoice: true,
+      allow_subhour_alignment: true,
       ending_before: '2020-01-01T00:00:00.000Z',
     });
   });

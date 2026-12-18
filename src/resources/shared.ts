@@ -1955,6 +1955,11 @@ export namespace ContractV2 {
     contract?: RecurringCommit.Contract;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -2157,6 +2162,11 @@ export namespace ContractV2 {
     applicable_product_tags?: Array<string>;
 
     contract?: RecurringCredit.Contract;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits
@@ -2762,6 +2772,11 @@ export namespace ContractWithoutAmendments {
     contract?: RecurringCommit.Contract;
 
     /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
+
+    /**
      * Will be passed down to the individual commits
      */
     description?: string;
@@ -2966,6 +2981,11 @@ export namespace ContractWithoutAmendments {
     applicable_product_tags?: Array<string>;
 
     contract?: RecurringCredit.Contract;
+
+    /**
+     * Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+     */
+    custom_fields?: { [key: string]: string };
 
     /**
      * Will be passed down to the individual commits
@@ -3712,7 +3732,8 @@ export interface PaymentGateConfig {
    * Gate access to the commit balance based on successful collection of payment.
    * Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
    * facilitate payment using your own payment integration. Select NONE if you do not
-   * wish to payment gate the commit balance.
+   * wish to payment gate the commit balance. With NONE, Metronome still finalizes
+   * the commit's invoice and sends it to the contract's billing provider.
    */
   payment_gate_type: 'NONE' | 'STRIPE' | 'EXTERNAL';
 
@@ -3774,7 +3795,8 @@ export interface PaymentGateConfigV2 {
    * Gate access to the commit balance based on successful collection of payment.
    * Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
    * facilitate payment using your own payment integration. Select NONE if you do not
-   * wish to payment gate the commit balance.
+   * wish to payment gate the commit balance. With NONE, Metronome still finalizes
+   * the commit's invoice and sends it to the contract's billing provider.
    */
   payment_gate_type: 'NONE' | 'STRIPE' | 'EXTERNAL';
 
